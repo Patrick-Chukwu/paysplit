@@ -10,8 +10,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { PendingButton } from "@/components/ui/pending-button";
 import type { User } from "@/features/auth/types";
-import { useCountries } from "@/features/kyc/hooks";
-import { phoneExample, toNationalNumber } from "@/features/kyc/phone";
+import { dialCodeFor, phoneExample, toNationalNumber } from "@/features/kyc/phone";
 import { updatePersonalDetails } from "../api";
 import { useProfileFormErrors, useRefreshProfile } from "../hooks";
 import { personalDetailsFormSchema } from "../schemas";
@@ -22,9 +21,8 @@ const hintClass = "text-sm text-muted-foreground";
 /** First and last name, email (read-only) and phone. Names lock once identity is verified, as the API enforces. */
 export function PersonalDetailsForm({ user, namesLocked }: { user: User; namesLocked: boolean }) {
   const refresh = useRefreshProfile();
-  const countries = useCountries();
   const countryCode = user.countryCode ?? "";
-  const dialCode = countries.data?.find((country) => country.code === countryCode)?.dialCode;
+  const dialCode = dialCodeFor(countryCode);
 
   const form = useForm<PersonalDetailsFormInput, unknown, PersonalDetailsFormOutput>({
     resolver: zodResolver(personalDetailsFormSchema),

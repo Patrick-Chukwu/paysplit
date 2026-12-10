@@ -16,9 +16,6 @@ import { PersonalDetailsForm } from "./personal-details-form";
 
 const PROXY = `${window.location.origin}/api/proxy`;
 const server = setupServer(
-  http.get(`${PROXY}/kyc/countries`, () =>
-    HttpResponse.json([{ code: "NG", name: "Nigeria", dialCode: "+234", currency: "NGN", region: "nigeria", methods: ["bvn", "nin"] }]),
-  ),
   http.get(`${PROXY}/users/me/notification-preferences`, () => HttpResponse.json(apiNotificationPreferences)),
 );
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
@@ -35,7 +32,6 @@ const user = userSchema.parse(apiProfile.user);
 describe("settings forms accessibility", () => {
   it("personal details has no axe violations, editable or with names locked", async () => {
     renderWithClient(<PersonalDetailsForm user={user} namesLocked />);
-    await screen.findByText("+234");
     await expectNoAxeViolations(document.body);
   });
 

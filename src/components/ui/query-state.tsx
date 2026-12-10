@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 type QueryLike<TData> = {
   data: TData | undefined;
   isPending: boolean;
-  isError: boolean;
   refetch: () => unknown;
 };
 
@@ -39,7 +38,9 @@ export function QueryState<TData>({
       </div>
     );
   }
-  if (query.isError || query.data === undefined) {
+  // A failed background refetch keeps the data already on screen; the error
+  // panel is only for when there is nothing to show.
+  if (query.data === undefined) {
     return (
       <div role="alert" className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card p-8 text-center">
         <CircleAlertIcon aria-hidden="true" className="size-8 text-destructive" />

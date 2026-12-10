@@ -19,6 +19,12 @@ const PHONE_RULES: Record<string, PhoneRule> = {
 
 export type PhoneValidation = { ok: true; e164: string } | { ok: false; message: string };
 
+/** The country's dial code with its plus, such as "+234", or undefined for a country without a rule. */
+export function dialCodeFor(countryCode: string): string | undefined {
+  const rule = PHONE_RULES[countryCode];
+  return rule ? `+${rule.dialCode}` : undefined;
+}
+
 /** An example number for the country, for placeholders and error messages. */
 export function phoneExample(countryCode: string): string | undefined {
   return PHONE_RULES[countryCode]?.example;
@@ -69,7 +75,6 @@ export function validatePhoneNumber(countryCode: string, input: string): PhoneVa
  * another country, or for a country without a rule, come back unchanged.
  */
 export function toNationalNumber(countryCode: string, e164: string): string {
-  const rule = PHONE_RULES[countryCode];
-  const prefix = rule ? `+${rule.dialCode}` : undefined;
+  const prefix = dialCodeFor(countryCode);
   return prefix && e164.startsWith(prefix) ? e164.slice(prefix.length) : e164;
 }

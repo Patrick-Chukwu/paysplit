@@ -58,23 +58,17 @@ export const sessionSchema = z.object({
   onboarding: onboardingSchema,
 });
 
-/** The body of /auth/login and /auth/password/set. Server only: it contains the token. */
-export const authTokenResponseSchema = sessionSchema.extend({
-  accessToken: z.string().min(1),
-  tokenType: z.string(),
-  expiresIn: z.number().int().positive(),
-});
-
-/** The body of /auth/email/verify. Server only: it contains the setup token. */
-export const verifyEmailResponseSchema = z.object({
-  message: z.string(),
-  setupToken: z.string().min(1),
-  setupTokenExpiresIn: z.number().int().positive(),
-  user: userSchema,
-});
+/*
+ * The token-bearing bodies of /auth/login, /auth/password/set and
+ * /auth/email/verify are parsed in server.ts, which the browser bundle never
+ * includes.
+ */
 
 /** What /api/auth/verify-email returns to the browser once the setup token is stored. */
-export const verifyEmailResultSchema = verifyEmailResponseSchema.pick({ message: true, user: true });
+export const verifyEmailResultSchema = z.object({
+  message: z.string(),
+  user: userSchema,
+});
 
 export const signupResponseSchema = z.object({
   message: z.string(),

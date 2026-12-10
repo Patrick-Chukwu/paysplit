@@ -1,8 +1,22 @@
 import "server-only";
 import { errorResponse, relayResponse } from "@/lib/api/upstream";
 import { setSessionToken } from "@/lib/session";
-import { authTokenResponseSchema } from "./schemas";
+import { z } from "zod";
+import { sessionSchema, verifyEmailResultSchema } from "./schemas";
 import type { Session } from "./types";
+
+/** The body of /auth/login and /auth/password/set, which carries the access token. */
+export const authTokenResponseSchema = sessionSchema.extend({
+  accessToken: z.string().min(1),
+  tokenType: z.string(),
+  expiresIn: z.number().int().positive(),
+});
+
+/** The body of /auth/email/verify, which carries the setup token. */
+export const verifyEmailResponseSchema = verifyEmailResultSchema.extend({
+  setupToken: z.string().min(1),
+  setupTokenExpiresIn: z.number().int().positive(),
+});
 
 /**
  * Finishes a sign-in from an API response that carries an access token
