@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { verifyEmailResponseSchema } from "@/features/auth/schemas";
+import { verifyEmailResponseSchema } from "@/features/auth/server";
 import type { VerifyEmailResult } from "@/features/auth/types";
 import { errorResponse, postJsonUpstream, relayResponse } from "@/lib/api/upstream";
 import { setSetupToken } from "@/lib/session";
