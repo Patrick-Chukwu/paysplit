@@ -2,16 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { cn } from "@/lib/utils";
 import { isNavItemActive, NAV_ITEMS } from "../nav-items";
 
-/**
- * The floating bottom tab bar from the mobile designs. Shown only below the md
- * breakpoint. Each tab is at least 44px tall and always shows its label; the
- * active tab gets a raised pill and bolder text as well as colour.
- */
-export function MobileTabBar() {
-  const pathname = usePathname();
+function MobileTabList({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label="Main, mobile"
@@ -20,7 +15,7 @@ export function MobileTabBar() {
     >
       <ul className="mx-auto grid max-w-md grid-cols-4 gap-1 rounded-full border border-border bg-off-white-dim/95 p-1.5 shadow-sm backdrop-blur">
         {NAV_ITEMS.map((item) => {
-          const active = isNavItemActive(item, pathname);
+          const active = pathname !== null && isNavItemActive(item, pathname);
           const Icon = item.icon;
           return (
             <li key={item.href}>
@@ -40,5 +35,24 @@ export function MobileTabBar() {
         })}
       </ul>
     </nav>
+  );
+}
+
+function CurrentMobileTabList() {
+  return <MobileTabList pathname={usePathname()} />;
+}
+
+/**
+ * The floating bottom tab bar from the mobile designs. Shown only below the md
+ * breakpoint. Each tab is at least 44px tall and always shows its label; the
+ * active tab gets a raised pill and bolder text as well as colour.
+ * Like the desktop nav, it renders without an active tab until the current
+ * page is known on dynamic routes.
+ */
+export function MobileTabBar() {
+  return (
+    <Suspense fallback={<MobileTabList pathname={null} />}>
+      <CurrentMobileTabList />
+    </Suspense>
   );
 }

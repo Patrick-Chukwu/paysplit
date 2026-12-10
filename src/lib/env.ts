@@ -1,8 +1,11 @@
 import "server-only";
 import { z } from "zod";
 
+// The proxy sends the session token to this URL, so production refuses plain http.
+const API_PROTOCOL = process.env.NODE_ENV === "production" ? /^https$/ : /^https?$/;
+
 const serverEnvSchema = z.object({
-  API_BASE_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, "")),
+  API_BASE_URL: z.url({ protocol: API_PROTOCOL }).transform((url) => url.replace(/\/+$/, "")),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
