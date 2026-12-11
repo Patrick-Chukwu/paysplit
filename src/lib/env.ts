@@ -5,7 +5,14 @@ import { z } from "zod";
 const API_PROTOCOL = process.env.NODE_ENV === "production" ? /^https$/ : /^https?$/;
 
 const serverEnvSchema = z.object({
-  API_BASE_URL: z.url({ protocol: API_PROTOCOL }).transform((url) => url.replace(/\/+$/, "")),
+  API_BASE_URL: z
+    .string()
+    .trim()
+    // The URL parser quietly percent-encodes spaces, so text pasted after the
+    // URL would otherwise become part of every API path and fail as a 404.
+    .regex(/^[^\s,]+$/, "must be a single URL with no spaces or commas")
+    .pipe(z.url({ protocol: API_PROTOCOL }))
+    .transform((url) => url.replace(/\/+$/, "")),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

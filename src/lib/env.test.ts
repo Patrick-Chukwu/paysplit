@@ -21,6 +21,16 @@ describe("getServerEnv", () => {
     await expect(loadEnv()).rejects.toThrow("Invalid server environment");
   });
 
+  it("refuses a value with text pasted after the URL, which would break every API path", async () => {
+    vi.stubEnv("API_BASE_URL", "https://api.example.com/api/v1, with /api/v1");
+    await expect(loadEnv()).rejects.toThrow("no spaces or commas");
+  });
+
+  it("ignores surrounding whitespace", async () => {
+    vi.stubEnv("API_BASE_URL", "  https://api.example.com/api/v1\n");
+    expect(await loadEnv()).toEqual({ API_BASE_URL: "https://api.example.com/api/v1" });
+  });
+
   it("refuses plain http in production, where the token would travel unencrypted", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("API_BASE_URL", "http://api.example.com/api/v1");
