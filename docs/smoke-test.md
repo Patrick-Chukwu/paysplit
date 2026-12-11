@@ -15,7 +15,9 @@ line; anything marked **Not in this build** is expected to be missing.
 
 ## Sign up and verify
 
-- [ ] `/` redirects to `/sign-in`. Choose **Sign up**, enter name and email.
+- [ ] Signed out, `/` shows the landing page. **Login** goes to `/sign-in`,
+      **Get Started** to `/sign-up`.
+- [ ] On `/sign-up`, enter name and email.
 - [ ] The 6-digit code arrives by email. A wrong code shows an error on the
       field; the right one moves on to **Create a password**.
 - [ ] The password rules tick off as you type. **Create password** signs you in
@@ -88,4 +90,4 @@ line; anything marked **Not in this build** is expected to be missing.
 
 - [ ] Avatar menu → **Sign out** → confirm. You land on `/sign-in`, and
       pressing Back does not show account data.
-- [ ] `/dashboard` now redirects to `/sign-in`.
+- [ ] `/dashboard` now redirects to `/sign-in`, and `/` shows the landing page again.
