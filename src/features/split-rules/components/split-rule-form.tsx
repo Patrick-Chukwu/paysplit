@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { UsersIcon, WalletIcon } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Controller, useForm, useWatch, type Control } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
@@ -42,6 +42,8 @@ type SplitRuleFormProps = {
   editing?: ExistingRule & { priority: number };
   /** Preselected from ?walletId= or ?beneficiaryId=. */
   initialDestination?: { type: "wallet" | "beneficiary"; id: string };
+  /** Shown instead of "You have no beneficiaries yet" when the beneficiary list is empty for another reason. */
+  beneficiaryNotice?: ReactNode;
   onSubmit: (payload: SplitRulePayload) => Promise<unknown>;
   onSaved: (status: RuleStatus) => void;
 };
@@ -117,11 +119,14 @@ function Review({
   onSave: (status: RuleStatus) => void;
 }) {
   const value = rule.method === "percentage" ? `${hundredthsToPercent(rule.amount)}% of salary` : `${formatKobo(rule.amount)} fixed`;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  // The form is replaced by this step, so focus moves to its heading rather than falling back to the page.
+  useEffect(() => headingRef.current?.focus(), []);
   return (
     <section aria-labelledby="rule-review-title" className="flex flex-col gap-5">
-      <h3 id="rule-review-title" className="text-lg font-semibold text-foreground">
+      <h2 id="rule-review-title" ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-foreground outline-none">
         Review your rule
-      </h3>
+      </h2>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 rounded-2xl border border-border p-4 text-sm">
         <dt className="text-muted-foreground">Rule name</dt>
         <dd className="text-right font-medium text-foreground">{rule.name}</dd>
@@ -161,7 +166,7 @@ function Review({
  * activated or saved as paused from the review.
  */
 export function SplitRuleForm(props: SplitRuleFormProps) {
-  const { incomeKobo, rules, wallets, beneficiaries, editing, onSubmit, onSaved } = props;
+  const { incomeKobo, rules, wallets, beneficiaries, editing, beneficiaryNotice, onSubmit, onSaved } = props;
   const schema = useMemo(() => splitRuleFormSchema({ incomeKobo, rules, editingId: editing?.id }), [incomeKobo, rules, editing?.id]);
   const form = useForm<SplitRuleFormValues, unknown, ValidatedSplitRule>({ resolver: zodResolver(schema), defaultValues: defaultValues(props) });
   const { formError, alertRef, showError, clearFormError } = useFormErrors(form, toSplitRuleFormError);
@@ -273,6 +278,8 @@ export function SplitRuleForm(props: SplitRuleFormProps) {
                 Edit {existing.name}
               </Link>
             </p>
+          ) : options.length === 0 && destinationType === "beneficiary" && beneficiaryNotice ? (
+            <p className="text-sm text-muted-foreground">{beneficiaryNotice}</p>
           ) : options.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {destinationType === "wallet" ? "You have no wallets yet." : "You have no beneficiaries yet."}{" "}
