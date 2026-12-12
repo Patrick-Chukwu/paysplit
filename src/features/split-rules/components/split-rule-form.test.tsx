@@ -35,7 +35,7 @@ describe("SplitRuleForm", () => {
 
   it("blocks over-allocation with the exact overage", async () => {
     const { user, onSubmit } = renderForm({ initialDestination: { type: "wallet", id: "wallet-trip" } });
-    await user.type(screen.getByLabelText("Rule name"), "Trip");
+    await user.type(screen.getByLabelText(/^Rule Name/), "Trip");
     await user.type(screen.getByLabelText("Percentage of salary"), "70");
     await user.click(screen.getByRole("button", { name: "Review rule" }));
 
@@ -54,8 +54,8 @@ describe("SplitRuleForm", () => {
 
   it("reviews before saving, and can save the rule as paused", async () => {
     const { user, onSubmit, onSaved } = renderForm({ initialDestination: { type: "wallet", id: "wallet-trip" } });
-    await user.type(screen.getByLabelText("Rule name"), "Trip");
-    await user.click(screen.getByRole("radio", { name: "Fixed amount (₦)" }));
+    await user.type(screen.getByLabelText(/^Rule Name/), "Trip");
+    await user.click(screen.getByRole("radio", { name: "Fixed Amount (₦)" }));
     await user.type(screen.getByLabelText("Amount each month"), "50,000");
     await user.clear(screen.getByLabelText("Priority"));
     await user.type(screen.getByLabelText("Priority"), "5");
@@ -87,7 +87,7 @@ describe("SplitRuleForm", () => {
     await user.type(screen.getByLabelText("Percentage of salary"), "12.5");
     expect(screen.getByText(/After this rule, ₦743,750 of your ₦850,000 salary remains\./)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Review rule" }));
-    await user.click(screen.getByRole("button", { name: "Activate split rule" }));
+    await user.click(screen.getByRole("button", { name: "Activate Split Rule" }));
     await vi.waitFor(() => expect(onSubmit).toHaveBeenCalled());
     expect(onSubmit.mock.calls[0][0]).toMatchObject({ method: "percentage", value: 12.5, status: "active", walletId: "wallet-rent" });
   });

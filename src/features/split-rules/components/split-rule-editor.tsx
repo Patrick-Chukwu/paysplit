@@ -20,7 +20,7 @@ import { SplitRuleForm } from "./split-rule-form";
 const textLinkClass = "rounded-sm text-primary underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring";
 
 function Panel({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-4 sm:p-6">{children}</div>;
+  return <div className="flex flex-col gap-4 md:rounded-3xl md:border md:border-border md:bg-card md:p-4">{children}</div>;
 }
 
 function Blocked({ message, link }: { message: string; link: { href: string; label: string } | null }) {

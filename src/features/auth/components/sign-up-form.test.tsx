@@ -31,10 +31,10 @@ function renderForm() {
   );
   return {
     user: userEvent.setup(),
-    firstName: () => screen.getByLabelText("First name"),
-    lastName: () => screen.getByLabelText("Last name"),
-    email: () => screen.getByLabelText("Email address"),
-    submit: () => screen.getByRole("button", { name: "Sign up" }),
+    firstName: () => screen.getByLabelText("First Name"),
+    lastName: () => screen.getByLabelText("Last Name"),
+    email: () => screen.getByLabelText("Email Address"),
+    submit: () => screen.getByRole("button", { name: "Sign Up" }),
   };
 }
 

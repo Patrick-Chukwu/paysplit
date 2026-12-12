@@ -23,13 +23,13 @@ function plural(count: number, one: string, many: string): string {
 export function SplitAllocationCard() {
   const summary = useSplitRulesSummary();
   return (
-    <StatCard title="Split allocation" href="/split-rules">
+    <StatCard title="Split Allocation" href="/split-rules">
       <QueryState query={summary} loading={cardSkeleton} errorMessage="We could not load your split allocation.">
         {(data) => (
           <div className="flex flex-col gap-2">
             <StatValue>{formatKobo(data.totalAllocated)}</StatValue>
             <p className="flex flex-wrap items-center justify-between gap-2 text-sm text-foreground">
-              <span>{data.activeRules === 0 ? "No active rules" : plural(data.activeRules, "rule running", "rules running")}</span>
+              <span className="text-muted-foreground">{data.activeRules === 0 ? "No active rules" : plural(data.activeRules, "rule running", "rules running")}</span>
               {data.baselineSalary ? (
                 <span className="flex items-center gap-1">
                   <ArrowUpIcon aria-hidden="true" className="size-4 text-success" />
@@ -50,13 +50,13 @@ export function SplitAllocationCard() {
 export function WalletsTotalCard() {
   const summary = useDashboardSummary();
   return (
-    <StatCard title="Total in wallets" href="/destinations">
+    <StatCard title="Total in Wallets" href="/destinations">
       <QueryState query={summary} loading={cardSkeleton} errorMessage="We could not load your wallet total.">
         {(data) => (
           <div className="flex flex-col gap-2">
             <StatValue>{formatKobo(data.wallets.total)}</StatValue>
             <p className="flex flex-wrap justify-between gap-2 text-sm text-foreground">
-              <span>{data.wallets.activeCount === 0 ? "No wallet created" : plural(data.wallets.activeCount, "active wallet", "active wallets")}</span>
+              <span className="text-muted-foreground">{data.wallets.activeCount === 0 ? "No wallet created" : plural(data.wallets.activeCount, "active wallet", "active wallets")}</span>
               {data.wallets.withTargetCount > 0 ? <span>{plural(data.wallets.withTargetCount, "with a target", "with targets")}</span> : null}
             </p>
           </div>
@@ -77,7 +77,7 @@ function fundStatusLabel(status: string): string {
 export function NextSplitRunCard() {
   const summary = useDashboardSummary();
   return (
-    <StatCard title="Expected next split run" href="/split-rules">
+    <StatCard title="Expected Next Split Run" href="/split-rules">
       <QueryState query={summary} loading={cardSkeleton} errorMessage="We could not load your next split date.">
         {(data) => (
           <div className="flex flex-col gap-2">
@@ -85,9 +85,9 @@ export function NextSplitRunCard() {
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
               <dt className="text-muted-foreground">Expected salary</dt>
               <dd className="text-right text-foreground">{data.income ? formatCalendarDate(data.income.nextPayday) : "Not set"}</dd>
-              <dt className="text-muted-foreground">Fund status</dt>
+              <dt className="text-muted-foreground">Fund Status:</dt>
               <dd className="text-right">
-                <span className="rounded-full border border-border bg-card px-2 py-0.5 text-xs font-medium text-foreground">
+                <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-xs font-medium text-destructive">
                   {fundStatusLabel(data.nextSplitRun.fundStatus)}
                 </span>
               </dd>

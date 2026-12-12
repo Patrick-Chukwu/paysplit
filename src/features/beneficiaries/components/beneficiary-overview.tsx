@@ -1,6 +1,6 @@
 "use client";
 
-import { UsersIcon } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 import { QueryState } from "@/components/ui/query-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useBeneficiaryCount } from "../hooks";
@@ -18,11 +18,7 @@ export function BeneficiaryOverview() {
       loading={<Skeleton className="h-40 rounded-2xl" />}
       isEmpty={(total) => total === 0}
       empty={
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card p-10 text-center">
-          <UsersIcon aria-hidden="true" className="size-8 text-muted-foreground" />
-          <h3 className="text-lg font-medium text-foreground">No saved beneficiary yet</h3>
-          <p className="max-w-sm text-sm text-muted-foreground">Beneficiaries are bank accounts a split rule can pay, such as rent or family support.</p>
-        </div>
+        <EmptyState title="No Saved Beneficiary Yet" description="Beneficiaries are bank accounts a split rule can pay, such as rent or family support." />
       }
       errorMessage="We could not load your beneficiaries."
     >

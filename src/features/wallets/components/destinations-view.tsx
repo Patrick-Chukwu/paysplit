@@ -23,27 +23,33 @@ export function DestinationsView() {
   }
 
   return (
-    <Tabs value={tab} onValueChange={changeTab} className="flex flex-col gap-6 rounded-3xl border border-border bg-card p-4 sm:p-6">
-      <TabsList aria-label="Destination type" className="h-11 self-start rounded-xl bg-muted p-1">
-        <TabsTrigger value="wallets" className="h-9 rounded-lg px-4 text-sm data-[state=active]:font-semibold">
-          Wallets
-        </TabsTrigger>
-        <TabsTrigger value="beneficiaries" className="h-9 rounded-lg px-4 text-sm data-[state=active]:font-semibold">
-          Beneficiaries
-        </TabsTrigger>
-      </TabsList>
+    <Tabs value={tab} onValueChange={changeTab} className="flex flex-col gap-6 md:rounded-3xl md:border md:border-border md:bg-card md:p-4">
+      {/* The frames put the open tab's action in the tab row: centred under the tabs on mobile, at the right on desktop. */}
+      <div className="flex flex-col items-center gap-4 md:flex-row md:items-start md:justify-between">
+        <TabsList aria-label="Destination type" className="h-auto rounded-2xl bg-card p-1.5 md:rounded-xl md:bg-muted md:p-1">
+          {(
+            [
+              { value: "wallets", label: "Wallets" },
+              { value: "beneficiaries", label: "Beneficiary" },
+            ] as const
+          ).map((item) => (
+            <TabsTrigger
+              key={item.value}
+              value={item.value}
+              className="h-10 rounded-xl px-8 text-base data-[state=active]:bg-primary data-[state=active]:text-primary-foreground md:h-9 md:rounded-lg md:px-3 md:text-sm md:data-[state=active]:bg-card md:data-[state=active]:font-semibold md:data-[state=active]:text-foreground"
+            >
+              {item.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {tab === "wallets" ? <CreateWalletDialog /> : <AddBeneficiaryDialog />}
+      </div>
       <TabsContent value="wallets" className="flex flex-col gap-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="text-lg text-foreground">Your wallets</h2>
-          <CreateWalletDialog />
-        </div>
+        <h2 className="sr-only">Your wallets</h2>
         <WalletList />
       </TabsContent>
       <TabsContent value="beneficiaries" className="flex flex-col gap-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <h2 className="text-lg text-foreground">Your beneficiaries</h2>
-          <AddBeneficiaryDialog />
-        </div>
+        <h2 className="sr-only">Your beneficiaries</h2>
         <BeneficiaryOverview />
       </TabsContent>
     </Tabs>

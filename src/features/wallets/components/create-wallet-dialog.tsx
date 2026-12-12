@@ -18,15 +18,15 @@ export function CreateWalletDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="lg">
+        <Button size="md">
           <PlusIcon aria-hidden="true" />
-          Create wallet
+          Create Wallet
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl p-6 sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="text-center text-xl font-semibold">Create new wallet</DialogTitle>
-          <DialogDescription className="text-center">Set money aside for a goal or a bill.</DialogDescription>
+          <DialogTitle className="text-center text-xl font-semibold">Create New Wallet</DialogTitle>
+          <DialogDescription className="sr-only">Set money aside for a goal or a bill.</DialogDescription>
         </DialogHeader>
         <WalletForm
           onSubmit={createWallet}

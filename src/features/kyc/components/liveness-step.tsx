@@ -129,7 +129,7 @@ export function LivenessStep() {
   }
 
   return (
-    <StepFrame title="Biometric liveness" description="Take a quick selfie so we can confirm the ID belongs to you.">
+    <StepFrame title="Biometric Liveness Verification" description="Ensure you are in good lighting. Look directly into the camera frame.">
       {error ? <FormAlert ref={alertRef}>{error}</FormAlert> : null}
 
       {phase.kind === "intro" || phase.kind === "starting" ? (

@@ -16,9 +16,9 @@ export function EditWalletDialog({ wallet }: { wallet: Wallet }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="lg">
+        <Button variant="ghost" size="md">
           <PencilIcon aria-hidden="true" />
-          Edit wallet
+          Edit Wallet
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl p-6 sm:max-w-2xl">

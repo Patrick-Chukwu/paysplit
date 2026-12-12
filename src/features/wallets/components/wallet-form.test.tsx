@@ -38,7 +38,7 @@ function renderForm() {
 }
 
 async function chooseCategory(user: ReturnType<typeof userEvent.setup>, name: string) {
-  await user.click(screen.getByRole("combobox", { name: "Category" }));
+  await user.click(screen.getByRole("combobox", { name: "Select Category" }));
   await user.click(await screen.findByRole("option", { name }));
 }
 
@@ -46,27 +46,27 @@ describe("WalletForm (create)", () => {
   it("labels every accent colour in words, not just with its swatch", async () => {
     renderForm();
     const group = await screen.findByRole("radiogroup");
-    expect(group.closest("fieldset")).toHaveAccessibleName("Accent colour");
+    expect(group.closest("fieldset")).toHaveAccessibleName("Accent Color");
     expect(screen.getByRole("radio", { name: "green" })).toBeChecked();
     expect(screen.getByRole("radio", { name: "orange" })).not.toBeChecked();
   });
 
   it("shows errors on empty required fields and focuses the first", async () => {
     const { user } = renderForm();
-    await user.click(await screen.findByRole("button", { name: "Save wallet" }));
+    await user.click(await screen.findByRole("button", { name: "Save" }));
 
-    const name = screen.getByLabelText("Wallet name");
+    const name = screen.getByLabelText(/^Wallet Name/);
     expect(name).toHaveAccessibleDescription("Enter a wallet name.");
     expect(name).toHaveFocus();
-    expect(screen.getByRole("combobox", { name: "Category" })).toHaveAccessibleDescription("Choose a category.");
+    expect(screen.getByRole("combobox", { name: "Select Category" })).toHaveAccessibleDescription("Choose a category.");
   });
 
   it("asks for a target once the other fields are valid, unless there is none", async () => {
     const { user } = renderForm();
-    await user.type(await screen.findByLabelText("Wallet name"), "Rent");
+    await user.type(await screen.findByLabelText(/^Wallet Name/), "Rent");
     await chooseCategory(user, "Emergency");
-    await user.click(screen.getByRole("button", { name: "Save wallet" }));
-    expect(screen.getByLabelText("Budget target amount")).toHaveAccessibleDescription("Enter a target amount, or tick “No target amount”.");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByLabelText("Budget Target Amount (₦)")).toHaveAccessibleDescription("Enter a target amount, or tick “No target amount”.");
   });
 
   it("sends the target in kobo and reports which button was used", async () => {
@@ -78,11 +78,11 @@ describe("WalletForm (create)", () => {
       }),
     );
     const { user, onSaved } = renderForm();
-    await user.type(await screen.findByLabelText("Wallet name"), "School fees");
+    await user.type(await screen.findByLabelText(/^Wallet Name/), "School fees");
     await chooseCategory(user, "Savings");
-    await user.type(screen.getByLabelText("Budget target amount"), "1,500,000.50");
+    await user.type(screen.getByLabelText("Budget Target Amount (₦)"), "1,500,000.50");
     await user.click(screen.getByRole("radio", { name: "orange" }));
-    await user.click(screen.getByRole("button", { name: "Save and create split rule" }));
+    await user.click(screen.getByRole("button", { name: "Create Rule" }));
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(sent).toEqual({ name: "School fees", categoryId: CATEGORIES[1].id, accentColor: "orange", targetAmount: 150000050 });
@@ -98,11 +98,11 @@ describe("WalletForm (create)", () => {
       }),
     );
     const { user, onSaved } = renderForm();
-    await user.type(await screen.findByLabelText("Wallet name"), "Rent");
+    await user.type(await screen.findByLabelText(/^Wallet Name/), "Rent");
     await chooseCategory(user, "Emergency");
-    await user.click(screen.getByLabelText("No target amount"));
-    expect(screen.getByLabelText("Budget target amount")).toBeDisabled();
-    await user.click(screen.getByRole("button", { name: "Save wallet" }));
+    await user.click(screen.getByLabelText("No Targeted Amount"));
+    expect(screen.getByLabelText("Budget Target Amount (₦)")).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Save" }));
 
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalledWith(expect.anything(), "save"));
     expect(sent.targetAmount).toBeNull();
@@ -110,9 +110,9 @@ describe("WalletForm (create)", () => {
 
   it("rejects a target with more than 2 decimal places", async () => {
     const { user } = renderForm();
-    await user.type(await screen.findByLabelText("Budget target amount"), "100.999");
-    await user.click(screen.getByRole("button", { name: "Save wallet" }));
-    expect(screen.getByLabelText("Budget target amount")).toHaveAccessibleDescription("Use at most 2 decimal places.");
+    await user.type(await screen.findByLabelText("Budget Target Amount (₦)"), "100.999");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByLabelText("Budget Target Amount (₦)")).toHaveAccessibleDescription("Use at most 2 decimal places.");
   });
 });
 

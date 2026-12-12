@@ -13,6 +13,8 @@
   --color-white: #ffffff;
   --color-off-white: #fbfbfb;
   --color-off-white-dim: #f7f7f7;
+  /* Page background of the desktop frames: off-white with a blue tint. */
+  --color-blue-25: #fbfdff;
 
   --color-blue-50: #ebf6fe;
   --color-blue-100: #d6edfd;
@@ -28,6 +30,7 @@
 
   --color-gray-50: #f5f5f5;
   --color-gray-100: #ebebeb;
+  --color-gray-125: #e4e4e4;
   --color-gray-150: #e1e1e1;
   --color-gray-200: #d7d7d7;
   --color-gray-300: #c2c2c2;
@@ -37,6 +40,16 @@
   --color-gray-700: #5f5f5f;
   --color-gray-800: #414141;
   --color-gray-850: #323232;
+
+  /*
+   * Text and outline greys the frames use outside the Colors sheet: labels,
+   * secondary text, placeholders and desktop input borders.
+   */
+  --color-slate-300: #d0d5dd;
+  --color-slate-500: #667085;
+  --color-slate-600: #475467;
+  --color-slate-700: #344054;
+  --color-slate-900: #101828;
 
   --color-red-500: #ff383c;
   /* Not in the design palette: Red 500 is 3.6:1 on white, so error text uses this darker step (5.3:1). */
@@ -50,11 +63,13 @@
   --font-heading: var(--font-sans);
 
   /* Sizes the designs use that Tailwind's default scale does not have. */
+  --text-md: 0.9375rem;
+  --text-md--line-height: 1.5;
   --text-3xl: 1.75rem;
   --text-3xl--line-height: 1.25;
   --text-4xl: 2rem;
   --text-4xl--line-height: 1.2;
-  --text-5xl: 2.25rem;
+  --text-5xl: 3rem;
   --text-5xl--line-height: 1.15;
 
   --radius-sm: 0.375rem;
@@ -65,8 +80,22 @@
   --radius-3xl: 1.5rem;
   --radius-4xl: 2rem;
 
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  /* Inputs and buttons: 10px corners in every frame. */
+  --radius-control: 0.625rem;
+
+  --shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.05);
+  --shadow-sm: 0 1px 2px 0 rgb(16 24 40 / 0.05);
+
+  /* Desktop frames are 1440 wide with no narrower content column. */
+  --container-page: 90rem;
+}
+
+/* Form controls are 50px tall in the mobile frames and 60px in the desktop frames. */
+@utility h-control {
+  height: 3.125rem;
+  @media (width >= 48rem) {
+    height: 3.75rem;
+  }
 }
 
 @theme inline {
@@ -88,6 +117,8 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-border: var(--border);
+  --color-label: var(--label);
+  --color-placeholder: var(--placeholder);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
@@ -98,7 +129,7 @@
 :root {
   --radius: 0.75rem;
 
-  --background: var(--color-off-white);
+  --background: var(--color-off-white-dim);
   --foreground: var(--color-black);
   --card: var(--color-white);
   --card-foreground: var(--color-black);
@@ -109,19 +140,30 @@
   --secondary: var(--color-blue-50);
   --secondary-foreground: var(--color-blue-500);
   --muted: var(--color-gray-50);
-  /* Gray 700 rather than a lighter step, to keep body text at 4.5:1. */
-  --muted-foreground: var(--color-gray-700);
+  --muted-foreground: var(--color-slate-600);
+  --label: var(--color-slate-700);
+  --placeholder: var(--color-slate-500);
   --accent: var(--color-blue-50);
   --accent-foreground: var(--color-black);
   --destructive: var(--color-red-600);
   --success: var(--color-green-500);
   --warning: var(--color-orange-500);
-  --border: var(--color-gray-150);
-  --input: var(--color-gray-200);
+  --border: var(--color-gray-125);
+  /*
+   * The desktop frames' input outline. Mobile frames use a lighter #ededed;
+   * this darker one is kept everywhere because it is the closer of the two to 3:1.
+   */
+  --input: var(--color-slate-300);
   /* Blue 700 rather than the primary blue, so focus rings reach 3:1 against every surface. */
   --ring: var(--color-blue-700);
   --chart-1: var(--color-blue-500);
   --chart-2: var(--color-black);
+}
+
+@media (width >= 48rem) {
+  :root {
+    --background: var(--color-blue-25);
+  }
 }
 
 @layer base {

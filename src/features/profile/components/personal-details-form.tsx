@@ -85,7 +85,7 @@ export function PersonalDetailsForm({ user, namesLocked }: { user: User; namesLo
           {(controlProps) => (
             <div className="flex">
               {dialCode ? (
-                <span className="flex h-12 items-center rounded-l-xl border border-r-0 border-input bg-muted px-4 text-base text-foreground">
+                <span className="flex h-control items-center rounded-l-control border border-r-0 border-input bg-muted px-4 text-base text-foreground">
                   <span className="sr-only">Country code </span>
                   {dialCode}
                 </span>

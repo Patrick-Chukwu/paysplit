@@ -21,8 +21,8 @@ function SignInFormSkeleton() {
 export default function SignInPage() {
   return (
     <>
-      <AuthTopBar prompt={<AuthSwitchPrompt question="Don't have an account?" href="/sign-up" linkText="Sign up" />} />
-      <AuthHeading title="Welcome back!" description="Enter your details to log in to your account." />
+      <AuthTopBar prompt={<AuthSwitchPrompt question="Don't have an account?" href="/sign-up" linkText="Sign Up" />} />
+      <AuthHeading title="Welcome back!" description="Enter your details, to log in to your account" />
       {/* The form reads ?next= from the URL, which is only known at request time. */}
       <Suspense fallback={<SignInFormSkeleton />}>
         <SignInForm />

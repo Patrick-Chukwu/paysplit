@@ -31,11 +31,14 @@ export function DashboardView() {
         <WalletsTotalCard />
         <NextSplitRunCard />
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      {/* On desktop the frames group the chart, partition and wallets in one outlined panel, with wallets under the partition. */}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:rounded-3xl md:border md:border-border md:bg-card md:p-4">
         <CashFlowCard range={range} dates={dates} />
-        <PartitionCard />
+        <div className="flex flex-col gap-4">
+          <PartitionCard />
+          <WalletsCard />
+        </div>
       </div>
-      <WalletsCard />
     </div>
   );
 }

@@ -11,9 +11,9 @@ const linkClass = "rounded-sm text-primary underline underline-offset-4 outline-
 
 function Figure({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-4">
+    <div className="flex flex-col gap-2 rounded-xl bg-card p-3">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-2xl tracking-tight text-foreground tabular-nums">{value}</dd>
+      <dd className="text-xl font-medium tracking-tight text-foreground tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -60,10 +60,10 @@ function Overview({ summary }: { summary: SplitRulesSummary }) {
           Your active rules add up to more than your monthly salary. Lower a rule or pause one.
         </p>
       ) : null}
-      <dl className="grid gap-3 sm:grid-cols-3">
-        <Figure label="Monthly salary baseline" value={formatKobo(summary.baselineSalary)} />
-        <Figure label="Total allocated" value={formatKobo(summary.totalAllocated)} />
-        <Figure label="Total unallocated" value={formatKobo(summary.remainder)} />
+      <dl className="grid grid-cols-2 gap-2 rounded-2xl bg-blue-50 p-2 sm:grid-cols-3">
+        <Figure label="Monthly Salary Baseline" value={formatKobo(summary.baselineSalary)} />
+        <Figure label="Total Allocated" value={formatKobo(summary.totalAllocated)} />
+        <Figure label="Total Unallocated" value={formatKobo(summary.remainder)} />
       </dl>
     </div>
   );
@@ -73,13 +73,13 @@ function Overview({ summary }: { summary: SplitRulesSummary }) {
 export function AllocationOverview() {
   const summary = useSplitRulesSummary();
   return (
-    <section aria-labelledby="allocation-title" className="flex flex-col gap-4 rounded-2xl bg-gradient-to-b from-blue-50 to-card p-5">
+    <section aria-labelledby="allocation-title" className="flex flex-col gap-4 rounded-2xl bg-linear-to-b from-blue-50 to-blue-25 p-3 md:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="allocation-title" className="text-base text-foreground">
-          Allocation progress
+          Allocation Progress
         </h2>
         {summary.data && summary.data.baselineSalary !== null ? (
-          <p className="text-sm text-foreground">{summary.data.allocatedPercent}% of salary</p>
+          <p className="text-sm text-foreground">{summary.data.allocatedPercent}% of Salary</p>
         ) : null}
       </div>
       <QueryState
@@ -88,7 +88,7 @@ export function AllocationOverview() {
           <div className="flex flex-col gap-4">
             <Skeleton className="h-5 w-full" />
             <Skeleton className="h-5 w-2/3" />
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               <Skeleton className="h-20" />
               <Skeleton className="h-20" />
               <Skeleton className="h-20" />

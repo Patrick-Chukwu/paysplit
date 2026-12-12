@@ -14,7 +14,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/dashboard", label: "Dashboard", shortLabel: "Home", icon: HouseIcon },
   { href: "/transactions", label: "Transactions", shortLabel: "History", icon: HistoryIcon },
   // Destination holds both wallets and beneficiaries, split by tabs on the page.
-  { href: "/destinations", label: "Destination", shortLabel: "Wallet", icon: WalletCardsIcon },
+  { href: "/destinations", label: "Destination", shortLabel: "Destination", icon: WalletCardsIcon },
   { href: "/split-rules", label: "Split Rules", shortLabel: "Split Rules", icon: SplitIcon },
 ];
 

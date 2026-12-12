@@ -70,7 +70,7 @@ function Wizard({ kyc, progress }: { kyc: KycStatusResponse; progress: SetupProg
   const position = getWizardPosition(kyc, progress.onboarding);
   const currentStep = position.kind === "step" ? position.step : null;
   return (
-    <div className="grid gap-6 rounded-3xl border border-border bg-card p-3 sm:p-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="grid gap-6 md:rounded-3xl md:border md:border-border md:bg-card md:p-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <aside className="rounded-2xl bg-gradient-to-b from-blue-50 to-card p-6 sm:p-8">
         <WizardStepper current={currentStep} completed={position.completed} />
         <p className="mt-8 text-sm text-muted-foreground">

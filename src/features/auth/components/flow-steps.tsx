@@ -60,7 +60,7 @@ export function VerifyEmailStep() {
   const { email } = pending;
   return (
     <>
-      <AuthHeading title="Check your email" description={<>We sent a 6-digit code to <span className="font-medium text-foreground">{email}</span>.</>} />
+      <AuthHeading size="large" title="Check Your Email" description={<>We have sent 6 digits code to <span className="text-primary">{email}</span></>} />
       <VerifyCodeForm
         initialCooldownSeconds={secondsUntil(pending.resendAvailableAt)}
         onVerify={(code) => verifyEmail(email, code)}
@@ -72,7 +72,7 @@ export function VerifyEmailStep() {
         onVerified={() => router.push("/sign-up/password")}
         verifyAction="verify-email"
         resendAction="resend-code"
-        submitLabel="Verify email"
+        submitLabel="Verify Email"
         pendingLabel="Verifying…"
       />
     </>
@@ -109,7 +109,7 @@ export function VerifyResetCodeStep() {
   const { email } = pending;
   return (
     <>
-      <AuthHeading title="Check your email" description={<>If an account uses <span className="font-medium text-foreground">{email}</span>, we sent it a 6-digit code.</>} />
+      <AuthHeading size="large" title="Check Your Email" description={<>We have sent 6 digits code to <span className="text-primary">{email}</span></>} />
       <VerifyCodeForm
         initialCooldownSeconds={secondsUntil(pending.resendAvailableAt)}
         onVerify={(code) => verifyResetCode(email, code)}
@@ -136,7 +136,7 @@ export function ResetPasswordStep() {
 
   return (
     <>
-      <AuthHeading title="Reset password" description="Enter your new password." />
+      <AuthHeading title="Reset Password" description="Kindly Enter your new Password" />
       <NewPasswordForm
         onSubmit={({ password }) => resetPassword(pending.email, password)}
         onSuccess={() => {

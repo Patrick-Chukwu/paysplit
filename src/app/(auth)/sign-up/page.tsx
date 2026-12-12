@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: "Create account · PaySplit" };
 export default function SignUpPage() {
   return (
     <>
-      <AuthTopBar prompt={<AuthSwitchPrompt question="Already have an account?" href="/sign-in" linkText="Log in" />} />
-      <AuthHeading title="Create account" description="Enter your details to create your account." />
+      <AuthTopBar prompt={<AuthSwitchPrompt question="Already have an account?" href="/sign-in" linkText="Login" />} />
+      <AuthHeading size="large" title="Create Account" description="Enter your details, to create your account" />
       <SignUpForm />
     </>
   );

@@ -15,7 +15,7 @@ export function PartitionCard() {
     <section aria-labelledby="partition-title" className="flex flex-col gap-4 rounded-2xl border border-border bg-off-white p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 id="partition-title" className="text-base text-foreground">
-          Salary partition
+          Salary Partition
         </h2>
         <Link href="/split-rules" className="flex items-center gap-1 rounded-sm text-sm text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring">
           See rules

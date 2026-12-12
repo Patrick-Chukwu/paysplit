@@ -16,7 +16,7 @@ export function StatCard({ title, href, children, className }: StatCardProps) {
   return (
     <section
       aria-label={title}
-      className={cn("flex flex-col gap-4 rounded-2xl bg-gradient-to-b from-blue-50 to-card p-5 shadow-xs", className)}
+      className={cn("flex flex-col justify-between gap-4 rounded-2xl md:min-h-41 bg-linear-to-b from-blue-50 to-blue-25 p-5", className)}
     >
       {href ? (
         <Link
@@ -36,5 +36,5 @@ export function StatCard({ title, href, children, className }: StatCardProps) {
 
 /** The large figure in a StatCard. */
 export function StatValue({ children }: { children: ReactNode }) {
-  return <p className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">{children}</p>;
+  return <p className="text-4xl font-semibold tracking-tight text-foreground tabular-nums">{children}</p>;
 }

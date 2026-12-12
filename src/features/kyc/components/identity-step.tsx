@@ -83,7 +83,7 @@ function NigeriaIdentityForm({ methods }: { methods: string[] }) {
   const { errors } = form.formState;
   const options: ChoiceOption[] = [
     { value: "bvn", label: "Bank Verification Number (BVN)" },
-    { value: "nin", label: "National Identification Number (NIN)" },
+    { value: "nin", label: "National ID (NIN)" },
   ].filter((option) => methods.includes(option.value));
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -99,7 +99,7 @@ function NigeriaIdentityForm({ methods }: { methods: string[] }) {
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
       {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
-      <ChoiceField control={form.control} name="method" legend="Identity verification method" options={options} error={errors.method?.message} />
+      <ChoiceField control={form.control} name="method" legend="Select Identity Verification Method" options={options} error={errors.method?.message} />
       <FormField
         id="kyc-id-number"
         label={method === "nin" ? "NIN" : "BVN"}
@@ -174,7 +174,7 @@ function InternationalIdentityForm() {
         legend="Document type"
         options={[
           { value: "passport", label: "Passport" },
-          { value: "drivers_license", label: "Driver's licence" },
+          { value: "drivers_license", label: "Driver's License" },
         ]}
         error={errors.documentType?.message}
       />
@@ -216,7 +216,7 @@ export function IdentityStep({ kyc }: { kyc: KycStatusResponse }) {
   const countries = useCountries();
   const identity = kyc.steps.identity;
   return (
-    <StepFrame title="Verify your identity" description="Provide a government-issued ID for the country you chose.">
+    <StepFrame title="Select Verification Region" description="Provide government identification credentials corresponding to your country.">
       {identity.attemptsRemaining !== null && identity.attemptsRemaining <= 2 ? (
         <p className="rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm text-foreground">
           {identity.attemptsRemaining === 1 ? "You have 1 attempt left." : `You have ${identity.attemptsRemaining} attempts left.`}

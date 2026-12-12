@@ -5,6 +5,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { QueryState } from "@/components/ui/query-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeader } from "@/components/ui/page-header";
 import { StatCard, StatValue } from "@/components/ui/stat-card";
 import { formatKobo } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -23,8 +24,8 @@ import { WalletProgress } from "./wallet-progress";
 function LinkedRule({ wallet }: { wallet: WalletDetailData }) {
   return (
     <section aria-labelledby="linked-rule-title" className="flex flex-col gap-3">
-      <h2 id="linked-rule-title" className="text-lg text-foreground">
-        Linked rule
+      <h2 id="linked-rule-title" className="text-base text-foreground md:px-3">
+        Linked Rule
       </h2>
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
         {wallet.linkedRule === null ? (
@@ -42,7 +43,7 @@ function LinkedRule({ wallet }: { wallet: WalletDetailData }) {
             <p className="text-sm text-foreground">A split rule sends part of your salary to this wallet.</p>
             <Link href="/split-rules" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "border-primary text-primary")}>
               <RotateCcwIcon aria-hidden="true" />
-              Reconfigure rule
+              Reconfigure Rule
             </Link>
           </>
         )}
@@ -54,6 +55,15 @@ function LinkedRule({ wallet }: { wallet: WalletDetailData }) {
 function Detail({ wallet }: { wallet: WalletDetailData }) {
   return (
     <div className="flex flex-col gap-6">
+      {/* On desktop the frame keeps the section title and breadcrumb above the wallet panel; mobile goes straight to the wallet. */}
+      <div className="hidden md:block">
+        <PageHeader
+          title="Destinations"
+          titleAs="p"
+          breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Destinations", href: "/destinations" }, { label: wallet.name }]}
+        />
+      </div>
+      <div className="flex flex-col gap-6 md:rounded-3xl md:border md:border-border md:bg-card md:p-4">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link
@@ -64,7 +74,7 @@ function Detail({ wallet }: { wallet: WalletDetailData }) {
             <ArrowLeftIcon aria-hidden="true" className="size-5" />
           </Link>
           <div>
-            <h1 className="text-2xl text-foreground">{wallet.name}</h1>
+            <h1 className="text-xl font-semibold text-foreground md:text-lg md:font-normal">{wallet.name}</h1>
             <p className="text-sm text-muted-foreground">{wallet.category.name}</p>
           </div>
         </div>
@@ -75,19 +85,19 @@ function Detail({ wallet }: { wallet: WalletDetailData }) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard title="Available balance">
+        <StatCard title="Available Balance">
           <StatValue>{formatKobo(wallet.stats.availableBalance)}</StatValue>
           <p className="text-sm text-muted-foreground">Available in wallet</p>
         </StatCard>
-        <StatCard title="Total allocated">
+        <StatCard title="Total Allocated">
           <StatValue>{formatKobo(wallet.stats.totalAllocated)}</StatValue>
           <p className="text-sm text-muted-foreground">Cumulative salary split</p>
         </StatCard>
-        <StatCard title="Total moved back">
+        <StatCard title="Total Moved back">
           <StatValue>{formatKobo(wallet.stats.totalMovedBack)}</StatValue>
-          <p className="text-sm text-muted-foreground">Transferred to salary account</p>
+          <p className="text-sm text-muted-foreground">Transferred to main salary</p>
         </StatCard>
-        <StatCard title="Goal progress">
+        <StatCard title="Goal Progress Target">
           <WalletProgress wallet={wallet} />
         </StatCard>
       </div>
@@ -96,6 +106,7 @@ function Detail({ wallet }: { wallet: WalletDetailData }) {
 
       <div className="flex justify-end border-t border-border pt-6">
         <DeleteWalletDialog wallet={wallet} />
+      </div>
       </div>
     </div>
   );

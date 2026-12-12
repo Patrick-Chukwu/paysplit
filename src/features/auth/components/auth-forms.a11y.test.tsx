@@ -22,7 +22,7 @@ describe("auth forms accessibility", () => {
   it("sign in has no axe violations, empty or showing errors", async () => {
     const user = renderWithClient(<SignInForm />);
     await expectNoAxeViolations(document.body);
-    await user.click(screen.getByRole("button", { name: "Log in" }));
+    await user.click(screen.getByRole("button", { name: "Login" }));
     await expectNoAxeViolations(document.body);
   });
 
