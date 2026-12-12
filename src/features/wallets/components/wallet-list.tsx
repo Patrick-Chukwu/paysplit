@@ -2,6 +2,7 @@
 
 import { ArrowRightIcon, WalletIcon } from "lucide-react";
 import Link from "next/link";
+import { EmptyState } from "@/components/ui/empty-state";
 import { QueryState } from "@/components/ui/query-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate } from "@/lib/dates";
@@ -25,12 +26,11 @@ export function WalletList() {
       }
       isEmpty={(data) => data.length === 0}
       empty={
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card p-10 text-center">
-          <WalletIcon aria-hidden="true" className="size-8 text-muted-foreground" />
-          <h3 className="text-lg font-medium text-foreground">No wallets yet</h3>
-          <p className="max-w-sm text-sm text-muted-foreground">Wallets keep money aside for savings, bills and goals. Create one to start splitting into it.</p>
-          <CreateWalletDialog />
-        </div>
+        <EmptyState
+          title="No wallet yet"
+          description="Wallets keep money aside for savings, bills and goals. Create one to start splitting into it."
+          action={<CreateWalletDialog />}
+        />
       }
       errorMessage="We could not load your wallets."
     >

@@ -117,7 +117,7 @@ export function Combobox({
         }}
         onKeyDown={handleKeyDown}
         className={cn(
-          "h-12 w-full rounded-xl border border-input bg-card pr-10 pl-4 text-base text-foreground outline-none placeholder:text-muted-foreground",
+          "h-control w-full rounded-control border border-input bg-card pr-10 pl-4 text-base text-foreground shadow-xs outline-none placeholder:text-placeholder",
           "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
         )}
       />

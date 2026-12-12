@@ -67,7 +67,7 @@ export function SignInForm() {
         </Link>
       </div>
       <PendingButton type="submit" size="lg" className="mt-3 w-full" pending={mutation.isPending} pendingLabel="Logging in…">
-        Log in
+        Login
       </PendingButton>
     </form>
   );

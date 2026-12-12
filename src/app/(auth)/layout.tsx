@@ -8,18 +8,19 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <Providers>
       <div className="flex min-h-dvh flex-col bg-background">
-        <header className="border-b border-border bg-card">
-          <div className="mx-auto flex h-16 w-full max-w-6xl items-center px-4 sm:px-8">
+        {/* The mobile frames have no top bar or footer; each screen starts with its own back button or prompt. */}
+        <header className="hidden border-b border-border bg-card md:block">
+          <div className="mx-auto flex h-15 w-full max-w-page items-center px-9">
             <Link href="/" className="rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring">
               <Logo />
             </Link>
           </div>
         </header>
-        <main className="flex flex-1 justify-center px-4 py-10 sm:items-center sm:px-8">
+        <main className="flex flex-1 justify-center px-4 py-10 md:items-center md:px-9">
           <div className="w-full max-w-md">{children}</div>
         </main>
-        <footer className="border-t border-border bg-card">
-          <p className="mx-auto w-full max-w-6xl px-4 py-5 text-sm text-muted-foreground sm:px-8">
+        <footer className="hidden border-t border-border bg-card md:block">
+          <p className="mx-auto w-full max-w-page px-9 py-5 text-sm text-muted-foreground">
             Paysplit
           </p>
         </footer>

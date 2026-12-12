@@ -1,9 +1,9 @@
 "use client";
 
-import { ReceiptTextIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
+import { EmptyState } from "@/components/ui/empty-state";
 import { QueryState } from "@/components/ui/query-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -26,10 +26,11 @@ export function TransactionsView() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Transactions"
+        mobileTitle="centered"
         breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Transactions" }]}
         actions={<StatementDialog filters={filters} />}
       />
-      <section aria-labelledby="transactions-title" className="flex flex-col gap-6 rounded-3xl border border-border bg-card p-4 sm:p-6">
+      <section aria-labelledby="transactions-title" className="flex flex-col gap-6 md:rounded-3xl md:border md:border-border md:bg-card md:p-4">
         <h2 id="transactions-title" className="sr-only">
           Transaction history
         </h2>
@@ -45,18 +46,17 @@ export function TransactionsView() {
           }
           isEmpty={(data) => data.pagination.total === 0}
           empty={
-            <div className="flex flex-col items-center gap-3 py-12 text-center">
-              <ReceiptTextIcon aria-hidden="true" className="size-8 text-muted-foreground" />
-              <h3 className="text-lg font-medium text-foreground">{filtered ? "No transactions match these filters" : "No transactions yet"}</h3>
-              <p className="max-w-sm text-sm text-muted-foreground">
-                {filtered ? "Try a wider date range or fewer filters." : "Salary credits and splits will appear here as they happen."}
-              </p>
-              {filtered ? (
-                <Button variant="outline" onClick={() => setFilters({ ...DEFAULT_FILTERS, limit: filters.limit })}>
-                  Clear filters
-                </Button>
-              ) : null}
-            </div>
+            <EmptyState
+              title={filtered ? "No transactions match these filters" : "No Transaction Yet"}
+              description={filtered ? "Try a wider date range or fewer filters." : "Salary credits and splits will appear here as they happen."}
+              action={
+                filtered ? (
+                  <Button variant="outline" onClick={() => setFilters({ ...DEFAULT_FILTERS, limit: filters.limit })}>
+                    Clear filters
+                  </Button>
+                ) : null
+              }
+            />
           }
           errorMessage="We could not load your transactions."
         >

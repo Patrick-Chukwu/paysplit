@@ -84,7 +84,7 @@ export function IncomeForm({ income, idPrefix, submitLabel, onSaved, fullWidthSu
             name="paydayDay"
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange} name={field.name}>
-                <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-12 w-full rounded-xl bg-card px-4 text-base">
+                <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-control w-full rounded-control bg-card px-4 text-base shadow-xs">
                   <SelectValue placeholder="Select a day" />
                 </SelectTrigger>
                 <SelectContent className="max-h-72">

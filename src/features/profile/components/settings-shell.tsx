@@ -15,10 +15,10 @@ type SettingsSection = { href: string; label: string; icon: LucideIcon };
 const SETTINGS_PATH = "/settings";
 
 const SECTIONS: readonly SettingsSection[] = [
-  { href: "/settings/profile", label: "Profile details", icon: UserRoundIcon },
-  { href: "/settings/salary-account", label: "Salary account", icon: LandmarkIcon },
-  { href: "/settings/notifications", label: "Notification preferences", icon: BellIcon },
-  { href: "/settings/security", label: "Change password", icon: KeyRoundIcon },
+  { href: "/settings/profile", label: "Profile Details", icon: UserRoundIcon },
+  { href: "/settings/salary-account", label: "Account Details", icon: LandmarkIcon },
+  { href: "/settings/notifications", label: "Notification Preference", icon: BellIcon },
+  { href: "/settings/security", label: "Change Password", icon: KeyRoundIcon },
 ];
 
 function isActive(section: SettingsSection, pathname: string): boolean {
@@ -68,14 +68,14 @@ export function SettingsShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Profile & Settings" breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Profile & Settings" }]} />
-      <div className="grid items-start gap-4 rounded-3xl border border-border bg-card p-3 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:p-4">
+      <PageHeader title="Profile & Setting" breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Profile & Setting" }]} />
+      <div className="grid items-start gap-4 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:rounded-3xl md:border md:border-border md:bg-card md:p-4">
         <aside aria-label="Your account" className={cn("flex-col gap-4", isMenu ? "flex" : "hidden md:flex")}>
           <ProfileSummaryCard />
           <SettingsNav pathname={pathname} />
-          <Button variant="outline" size="lg" className="border-primary text-primary" onClick={() => setSignOutOpen(true)}>
+          <Button variant="outline" size="lg" className="justify-start bg-card text-destructive hover:text-destructive" onClick={() => setSignOutOpen(true)}>
             <LogOutIcon aria-hidden="true" />
-            Sign out
+            Logout
           </Button>
         </aside>
         <div className={cn("min-w-0 flex-col gap-4", isMenu ? "hidden md:flex" : "flex")}>

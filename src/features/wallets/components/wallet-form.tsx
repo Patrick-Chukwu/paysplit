@@ -74,17 +74,17 @@ function Fields({
     <form noValidate onSubmit={submit} className="flex flex-col gap-5">
       {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
       <div className="grid gap-5 sm:grid-cols-2">
-        <FormField id="wallet-name" label="Wallet name" error={errors.name?.message}>
-          {(controlProps) => <Input {...controlProps} placeholder="e.g. Children's school fees" maxLength={60} {...form.register("name")} />}
+        <FormField id="wallet-name" label={<>Wallet Name <span aria-hidden="true">*</span></>} error={errors.name?.message}>
+          {(controlProps) => <Input {...controlProps} placeholder="e.g Children school fees" maxLength={60} {...form.register("name")} />}
         </FormField>
-        <FormField id="wallet-category" label="Category" error={errors.categoryId?.message}>
+        <FormField id="wallet-category" label="Select Category" error={errors.categoryId?.message}>
           {(controlProps) => (
             <Controller
               control={form.control}
               name="categoryId"
               render={({ field }) => (
                 <Select value={field.value} onValueChange={field.onChange} name={field.name}>
-                  <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-12 w-full rounded-xl bg-card px-4 text-base">
+                  <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-control w-full rounded-control bg-card px-4 text-base shadow-xs">
                     <SelectValue placeholder="Choose a category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -102,19 +102,19 @@ function Fields({
       </div>
 
       <div className="flex flex-col gap-2">
-        <FormField id="wallet-target" label="Budget target amount" error={errors.targetAmount?.message}>
+        <FormField id="wallet-target" label="Budget Target Amount (₦)" error={errors.targetAmount?.message}>
           {(controlProps) => (
             <MoneyInput {...controlProps} placeholder="1,500,000" disabled={noTarget} {...form.register("targetAmount")} />
           )}
         </FormField>
         <label htmlFor="wallet-no-target" className="flex min-h-6 items-center gap-2 text-sm text-foreground">
           <input id="wallet-no-target" type="checkbox" className="size-4 accent-primary" {...form.register("noTarget")} />
-          No target amount
+          No Targeted Amount
         </label>
       </div>
 
       <fieldset className="flex flex-col gap-3" aria-describedby={errors.accentColor ? "wallet-accent-error" : undefined}>
-        <legend className="mb-3 text-sm font-medium text-foreground">Accent colour</legend>
+        <legend className="mb-3 text-sm font-medium text-label">Accent Color</legend>
         <Controller
           control={form.control}
           name="accentColor"
@@ -148,10 +148,10 @@ function Fields({
       ) : (
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           <PendingButton type="submit" value="save" variant="outline" size="lg" pending={mutation.isPending} pendingLabel="Saving…">
-            Save wallet
+            Save
           </PendingButton>
           <PendingButton type="submit" value="save-and-rule" size="lg" pending={mutation.isPending} pendingLabel="Saving…">
-            Save and create split rule
+            Create Rule
           </PendingButton>
         </div>
       )}

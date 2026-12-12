@@ -1,10 +1,11 @@
 "use client";
 
-import { BellIcon, CheckCheckIcon } from "lucide-react";
+import { CheckCheckIcon } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PendingButton } from "@/components/ui/pending-button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { QueryState } from "@/components/ui/query-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMarkAllNotificationsRead, useNotificationList } from "../hooks";
@@ -42,7 +43,7 @@ function MarkAllReadButton({ unreadCount }: { unreadCount: number }) {
 export function NotificationsView() {
   const list = useNotificationList(LIST_QUERY);
   return (
-    <section aria-labelledby="notifications-feed-title" className="flex flex-col gap-4 rounded-3xl border border-border bg-card p-4 sm:p-6">
+    <section aria-labelledby="notifications-feed-title" className="flex flex-col gap-4 md:rounded-3xl md:border md:border-border md:bg-card md:p-4">
       <QueryState
         query={list}
         loading={
@@ -55,18 +56,17 @@ export function NotificationsView() {
         }
         isEmpty={(data) => data.pagination.total === 0}
         empty={
-          <div className="flex flex-col items-center gap-3 py-10 text-center">
-            <BellIcon aria-hidden="true" className="size-8 text-muted-foreground" />
-            <h2 id="notifications-feed-title" className="text-lg text-foreground">
-              No notifications yet
-            </h2>
-            <p className="max-w-sm text-sm text-muted-foreground">
-              We&apos;ll let you know here when your salary arrives, your splits run or your account changes.
-            </p>
-            <Button asChild variant="outline" size="lg" className="h-11">
-              <Link href="/settings/notifications">Choose what we notify you about</Link>
-            </Button>
-          </div>
+          <EmptyState
+            headingLevel={2}
+            titleId="notifications-feed-title"
+            title="No notifications yet"
+            description={<>We&apos;ll let you know here when your salary arrives, your splits run or your account changes.</>}
+            action={
+              <Button asChild variant="outline" size="lg" className="h-11">
+                <Link href="/settings/notifications">Choose what we notify you about</Link>
+              </Button>
+            }
+          />
         }
         errorMessage="We could not load your notifications."
       >

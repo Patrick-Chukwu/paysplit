@@ -47,7 +47,7 @@ export function NewPasswordForm<TResult>({ onSubmit, onSuccess, action, submitLa
       <FormField id="new-password" label="Password" error={errors.password?.message} hint={<PasswordRules password={password} />}>
         {(controlProps) => <PasswordInput {...controlProps} autoComplete="new-password" {...form.register("password")} />}
       </FormField>
-      <FormField id="confirm-password" label="Confirm password" error={errors.confirmPassword?.message}>
+      <FormField id="confirm-password" label="Confirm Password" error={errors.confirmPassword?.message}>
         {(controlProps) => <PasswordInput {...controlProps} autoComplete="new-password" {...form.register("confirmPassword")} />}
       </FormField>
       <PendingButton type="submit" size="lg" className="mt-3 w-full" pending={mutation.isPending} pendingLabel={pendingLabel}>

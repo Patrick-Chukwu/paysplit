@@ -5,10 +5,10 @@ import { deriveVerificationState, type VerificationState } from "./verification"
 export type WizardStepId = "profile" | "identity" | "liveness" | "income";
 
 export const WIZARD_STEPS: readonly { id: WizardStepId; title: string; description: string }[] = [
-  { id: "profile", title: "Profile basics", description: "Country and phone number" },
-  { id: "identity", title: "Identity verification", description: "Government-issued ID" },
-  { id: "liveness", title: "Biometric liveness", description: "A quick selfie" },
-  { id: "income", title: "Salary income", description: "Employer, salary and payday" },
+  { id: "profile", title: "Profile Basics", description: "Country and phone number" },
+  { id: "identity", title: "Identity Verification", description: "Government-issued ID" },
+  { id: "liveness", title: "Biometrics Liveness", description: "A quick selfie" },
+  { id: "income", title: "Salary Income Source", description: "Employer, salary and payday" },
 ];
 
 /** The KYC steps in the order the API's `currentStep` moves through them. */

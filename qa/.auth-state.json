@@ -1,0 +1,15 @@
+{
+  "cookies": [
+    {
+      "name": "ps_session",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImJmNjhhNTczLTkwOWItNDQ4Ni05MDRlLTUyYjgxNmFhMjg1OCIsImVtYWlsIjoiY2h1a3d1cGF0cmlja2lmeStwYXlzbGlwQGdtYWlsLmNvbSIsInB1cnBvc2UiOiJhY2Nlc3MiLCJ2ZXIiOjQsImlhdCI6MTc5NzAyOTk2NCwiZXhwIjoxNzk3MTE2MzY0fQ.nMMxCiXxsquaWUtUkJu8XcNyW5x1oSi9jcs15rbgTPM",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1797116364.970053,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}

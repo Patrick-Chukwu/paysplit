@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { DownloadIcon } from "lucide-react";
+import { ShareIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -63,9 +63,9 @@ export function StatementDialog({ filters }: { filters: TransactionFilters }) {
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" size="lg">
-          <DownloadIcon aria-hidden="true" />
-          Export statement
+        <Button size="md">
+          <ShareIcon aria-hidden="true" />
+          Export
         </Button>
       </DialogTrigger>
       <DialogContent className="rounded-3xl p-6 sm:max-w-md">

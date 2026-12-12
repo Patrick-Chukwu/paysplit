@@ -76,7 +76,7 @@ export function SalaryAccountCard({ cashFlowRange }: { cashFlowRange: { from: st
   return (
     <section aria-labelledby="salary-account-title" className="flex flex-col gap-3 py-2">
       <h2 id="salary-account-title" className="text-base text-foreground">
-        Salary account balance
+        Salary Account Balance
       </h2>
       <QueryState
         query={account}

@@ -9,7 +9,7 @@ export default function ForgotPasswordPage() {
   return (
     <>
       <AuthTopBar back={<BackLink href="/sign-in" label="Back to log in" />} />
-      <AuthHeading title="Forgot password" description="Enter the email you registered with and we'll send you a code to reset your password." />
+      <AuthHeading title="Forgot Password" description="Enter your registered email to reset password" />
       <ForgotPasswordForm />
     </>
   );

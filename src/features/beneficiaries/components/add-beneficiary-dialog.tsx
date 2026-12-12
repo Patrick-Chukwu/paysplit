@@ -27,7 +27,7 @@ export function AddBeneficiaryDialog() {
   if (!permission.canTransact) {
     return (
       <div className="flex flex-col items-end gap-1">
-        <Button size="lg" disabled aria-describedby={permission.reason ? reasonId : undefined}>
+        <Button size="md" disabled aria-describedby={permission.reason ? reasonId : undefined}>
           <PlusIcon aria-hidden="true" />
           Add beneficiary
         </Button>
@@ -48,7 +48,7 @@ export function AddBeneficiaryDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="lg">
+        <Button size="md">
           <PlusIcon aria-hidden="true" />
           Add beneficiary
         </Button>

@@ -52,12 +52,12 @@ export function UserMenu() {
           <DropdownMenuItem asChild>
             <Link href="/settings">
               <SettingsIcon aria-hidden="true" />
-              Profile and settings
+              View Profile
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => setSignOutOpen(true)}>
             <LogOutIcon aria-hidden="true" />
-            Sign out
+            Log Out
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -77,7 +77,7 @@ export function UserMenu() {
               <li>
                 <Link href="/settings" className={sheetLinkClass} onClick={() => setSheetOpen(false)}>
                   <SettingsIcon aria-hidden="true" className="size-5" />
-                  Profile and settings
+                  View Profile
                 </Link>
               </li>
               <li>
@@ -96,7 +96,7 @@ export function UserMenu() {
                   className={cn(sheetLinkClass, "text-left")}
                 >
                   <LogOutIcon aria-hidden="true" className="size-5" />
-                  Sign out
+                  Log Out
                 </button>
               </li>
             </ul>

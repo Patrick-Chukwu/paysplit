@@ -103,7 +103,7 @@ export function MoveFundsDialog({ wallet }: { wallet: WalletDetail }) {
     const reason = permission.isLoading ? null : empty ? "This wallet has no money to move." : permission.reason;
     return (
       <div className="flex flex-col items-end gap-1">
-        <Button size="lg" disabled aria-describedby={reason ? reasonId : undefined}>
+        <Button size="md" disabled aria-describedby={reason ? reasonId : undefined}>
           <ArrowLeftRightIcon aria-hidden="true" />
           Move
         </Button>
@@ -124,7 +124,7 @@ export function MoveFundsDialog({ wallet }: { wallet: WalletDetail }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="lg">
+        <Button size="md">
           <ArrowLeftRightIcon aria-hidden="true" />
           Move
         </Button>

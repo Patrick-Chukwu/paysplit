@@ -51,18 +51,18 @@ describe("DashboardView", () => {
     );
     renderDashboard();
 
-    const allocation = screen.getByRole("region", { name: "Split allocation" });
+    const allocation = screen.getByRole("region", { name: "Split Allocation" });
     expect(await within(allocation).findByText("We could not load your split allocation.")).toBeInTheDocument();
     expect(within(allocation).getByRole("button", { name: "Try again" })).toBeInTheDocument();
 
     expect(await screen.findByText("Emergency Fund")).toBeInTheDocument();
-    const wallets = screen.getByRole("region", { name: "Total in wallets" });
+    const wallets = screen.getByRole("region", { name: "Total in Wallets" });
     expect(await within(wallets).findByText("1 active wallet")).toBeInTheDocument();
   });
 
   it("labels the salary and split dates as expected, never confirmed", async () => {
     renderDashboard();
-    const nextRun = screen.getByRole("region", { name: "Expected next split run" });
+    const nextRun = screen.getByRole("region", { name: "Expected Next Split Run" });
     expect(await within(nextRun).findByText("Dec 28, 2026")).toBeInTheDocument();
     expect(within(nextRun).getByText("Expected salary")).toBeInTheDocument();
     expect(screen.queryByText(/confirmed/i)).not.toBeInTheDocument();
@@ -96,7 +96,7 @@ describe("DashboardView", () => {
     renderDashboard();
     expect(await screen.findByText("1029384756")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Copy account number" })).toBeInTheDocument();
-    const account = screen.getByRole("region", { name: "Salary account balance" });
+    const account = screen.getByRole("region", { name: "Salary Account Balance" });
     expect(within(account).getByText("₦850,000")).toBeInTheDocument();
   });
 

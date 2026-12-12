@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronRightIcon, SplitIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Pagination } from "@/components/ui/pagination";
+import { EmptyState } from "@/components/ui/empty-state";
 import { QueryState } from "@/components/ui/query-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatKobo } from "@/lib/money";
@@ -83,8 +84,8 @@ export function RuleList() {
   return (
     <section aria-labelledby="salary-rules-title" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="salary-rules-title" className="text-lg text-foreground">
-          Salary rules
+        <h2 id="salary-rules-title" className="w-full text-sm font-medium text-foreground">
+          Salary Rules
         </h2>
         <nav aria-label="Filter rules by status">
           <ul className="flex gap-1 rounded-xl bg-muted p-1">
@@ -120,18 +121,13 @@ export function RuleList() {
         }
         isEmpty={(data) => data.pagination.total === 0}
         empty={
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card p-10 text-center">
-            <SplitIcon aria-hidden="true" className="size-8 text-muted-foreground" />
-            <h3 className="text-lg font-medium text-foreground">
-              {status === "all" ? "No split rules yet" : status === "active" ? "No active rules" : "No paused rules"}
-            </h3>
-            <p className="max-w-sm text-sm text-muted-foreground">
-              {status === "all"
-                ? "A rule moves part of each salary into a wallet or to a beneficiary, in priority order."
-                : "Rules with this status will appear here."}
-            </p>
-            {status === "all" ? <NewRuleLink align="start" /> : null}
-          </div>
+          <EmptyState
+            title={status === "all" ? "No split rules yet" : status === "active" ? "No active rules" : "No paused rules"}
+            description={
+              status === "all" ? "A rule moves part of each salary into a wallet or to a beneficiary, in priority order." : "Rules with this status will appear here."
+            }
+            action={status === "all" ? <NewRuleLink align="start" /> : null}
+          />
         }
         errorMessage="We could not load your split rules."
       >

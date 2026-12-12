@@ -25,7 +25,7 @@ export function FormField({ id, label, error, hint, children }: FormFieldProps) 
 
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={id} className="text-sm font-medium text-foreground">
+      <Label htmlFor={id} className="text-sm font-medium text-label">
         {label}
       </Label>
       {children({ id, "aria-invalid": Boolean(error), "aria-describedby": describedBy })}

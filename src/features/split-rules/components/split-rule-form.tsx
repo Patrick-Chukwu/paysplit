@@ -153,7 +153,7 @@ function Review({
           Save as paused
         </PendingButton>
         <PendingButton size="lg" onClick={() => onSave("active")} pending={pending === "active"} disabled={pending !== null} pendingLabel="Activating…">
-          Activate split rule
+          Activate Split Rule
         </PendingButton>
       </div>
     </section>
@@ -213,8 +213,8 @@ export function SplitRuleForm(props: SplitRuleFormProps) {
     <form noValidate onSubmit={form.handleSubmit(setReview)} className="flex flex-col gap-5">
       {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
       <div className="grid gap-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <FormField id="rule-name" label="Rule name" error={errors.name?.message}>
-          {(controlProps) => <Input {...controlProps} maxLength={80} placeholder="e.g. Rent" {...form.register("name")} />}
+        <FormField id="rule-name" label={<>Rule Name <span aria-hidden="true">*</span></>} error={errors.name?.message}>
+          {(controlProps) => <Input {...controlProps} maxLength={80} placeholder="e.g Emergency Buffer" {...form.register("name")} />}
         </FormField>
         <FormField
           id="rule-priority"
@@ -227,7 +227,9 @@ export function SplitRuleForm(props: SplitRuleFormProps) {
       </div>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-sm font-medium text-foreground">Destination type</legend>
+        <legend className="mb-3 text-sm font-medium text-label">
+          Destination Type <span aria-hidden="true">*</span>
+        </legend>
         <Controller
           control={form.control}
           name="destinationType"
@@ -242,8 +244,8 @@ export function SplitRuleForm(props: SplitRuleFormProps) {
             >
               {(
                 [
-                  { value: "wallet", label: "Move to wallet", description: "Internal budget or savings", icon: WalletIcon },
-                  { value: "beneficiary", label: "Send to beneficiary", description: "External bank payout", icon: UsersIcon },
+                  { value: "wallet", label: "Move to Wallet", description: "Internal budget, savings account.", icon: WalletIcon },
+                  { value: "beneficiary", label: "Send to Beneficiary", description: "External bank payout", icon: UsersIcon },
                 ] as const
               ).map((option) => (
                 <label
@@ -268,7 +270,7 @@ export function SplitRuleForm(props: SplitRuleFormProps) {
 
       <FormField
         id="rule-destination"
-        label={destinationType === "wallet" ? "Wallet" : "Beneficiary"}
+        label={<>{destinationType === "wallet" ? "Select Wallet" : "Select Beneficiary"} <span aria-hidden="true">*</span></>}
         error={errors.destinationId?.message}
         hint={
           existing ? (
@@ -296,8 +298,8 @@ export function SplitRuleForm(props: SplitRuleFormProps) {
             name="destinationId"
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange} name={field.name} disabled={options.length === 0}>
-                <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-12 w-full rounded-xl bg-card px-4 text-base">
-                  <SelectValue placeholder={destinationType === "wallet" ? "Choose a wallet" : "Choose a beneficiary"} />
+                <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-control w-full rounded-control bg-card px-4 text-base shadow-xs">
+                  <SelectValue placeholder="Select" />
                 </SelectTrigger>
                 <SelectContent>
                   {options.map((option) => (
@@ -314,7 +316,7 @@ export function SplitRuleForm(props: SplitRuleFormProps) {
       </FormField>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-sm font-medium text-foreground">Allocation method and value</legend>
+        <legend className="mb-3 text-sm font-medium text-label">Allocation Method &amp; Value</legend>
         <Controller
           control={form.control}
           name="method"
@@ -329,7 +331,7 @@ export function SplitRuleForm(props: SplitRuleFormProps) {
             >
               {(
                 [
-                  { value: "fixed", label: "Fixed amount (₦)" },
+                  { value: "fixed", label: "Fixed Amount (₦)" },
                   { value: "percentage", label: "Percentage (%)" },
                 ] as const
               ).map((option) => (
@@ -356,7 +358,7 @@ export function SplitRuleForm(props: SplitRuleFormProps) {
                 </span>
               </div>
             ) : (
-              <MoneyInput {...controlProps} aria-describedby={describedBy} placeholder="30,000" {...form.register("value")} />
+              <MoneyInput {...controlProps} aria-describedby={describedBy} placeholder="amount in naira" {...form.register("value")} />
             );
           }}
         </FormField>

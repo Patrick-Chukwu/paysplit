@@ -9,7 +9,7 @@ import { useCashFlow } from "../hooks";
 import { CASH_FLOW_RANGES, type CashFlowRange } from "../salary-period";
 import { CashFlowChart } from "./cash-flow-chart";
 
-const TITLE = "Salary allocation and split cash flow";
+const TITLE = "Salary Allocation & Split Cash Flow";
 
 /** The cash-flow chart with its range picker. The range lives in the URL so it survives reloads and sharing. */
 export function CashFlowCard({ range, dates }: { range: CashFlowRange; dates: { from: string; to: string } }) {
@@ -29,7 +29,7 @@ export function CashFlowCard({ range, dates }: { range: CashFlowRange; dates: { 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h2 id="cash-flow-title" className="text-base text-foreground">
-            Salary allocation &amp; split cash flow
+            Salary Allocation &amp; Split Cash Flow
           </h2>
           {cashFlow.data ? (
             <p className="flex flex-wrap items-baseline gap-2">

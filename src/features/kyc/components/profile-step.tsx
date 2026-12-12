@@ -49,7 +49,7 @@ function ProfileForm({ countries, profile }: { countries: Country[]; profile: Ky
             name="countryCode"
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange} name={field.name}>
-                <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-12 w-full rounded-xl bg-card px-4 text-base">
+                <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-control w-full rounded-control bg-card px-4 text-base shadow-xs">
                   <SelectValue placeholder="Choose your country" />
                 </SelectTrigger>
                 <SelectContent>
@@ -66,13 +66,13 @@ function ProfileForm({ countries, profile }: { countries: Country[]; profile: Ky
       </FormField>
       <FormField
         id="kyc-phone"
-        label="Mobile phone number"
+        label="Mobile Phone Number"
         error={errors.phoneNumber?.message}
         hint={<p className="text-sm text-muted-foreground">We&apos;ll use this number for verification and messages about your account.</p>}
       >
         {(controlProps) => (
           <div className="flex">
-            <span className="flex h-12 items-center rounded-l-xl border border-r-0 border-input bg-muted px-4 text-base text-foreground">
+            <span className="flex h-control items-center rounded-l-control border border-r-0 border-input bg-muted px-4 text-base text-foreground">
               <span className="sr-only">Country code </span>
               {country?.dialCode ?? "+"}
             </span>
@@ -98,7 +98,7 @@ function ProfileForm({ countries, profile }: { countries: Country[]; profile: Ky
 export function ProfileStep({ profile }: { profile: KycStatusResponse["steps"]["profile"] }) {
   const countries = useCountries();
   return (
-    <StepFrame title="Profile basics" description="Select your country and enter your mobile number.">
+    <StepFrame title="Profile Basics" description="Select your operating region and default currency for salary processing.">
       <QueryState
         query={countries}
         loading={

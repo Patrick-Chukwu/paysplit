@@ -8,7 +8,7 @@ import { StepFrame } from "./step-frame";
 export function IncomeStep() {
   const refresh = useRefreshOnboarding();
   return (
-    <StepFrame title="Salary income source" description="Tell us about your salary so we can plan your splits around payday.">
+    <StepFrame title="Salary Income Source" description="Tell us about your salary so we can plan your splits around payday.">
       <IncomeForm idPrefix="income" submitLabel="Save and finish" onSaved={refresh} fullWidthSubmit />
     </StepFrame>
   );

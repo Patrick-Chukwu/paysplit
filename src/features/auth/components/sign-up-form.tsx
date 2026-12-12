@@ -39,29 +39,29 @@ export function SignUpForm() {
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
       {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
-      <FormField id="sign-up-first-name" label="First name" error={errors.firstName?.message}>
+      <FormField id="sign-up-first-name" label="First Name" error={errors.firstName?.message}>
         {(controlProps) => (
-          <Input {...controlProps} autoComplete="given-name" placeholder="e.g. John" {...form.register("firstName")} />
+          <Input {...controlProps} autoComplete="given-name" placeholder="e.g John" {...form.register("firstName")} />
         )}
       </FormField>
-      <FormField id="sign-up-last-name" label="Last name" error={errors.lastName?.message}>
+      <FormField id="sign-up-last-name" label="Last Name" error={errors.lastName?.message}>
         {(controlProps) => (
-          <Input {...controlProps} autoComplete="family-name" placeholder="e.g. Doe" {...form.register("lastName")} />
+          <Input {...controlProps} autoComplete="family-name" placeholder="e.g John" {...form.register("lastName")} />
         )}
       </FormField>
-      <FormField id="sign-up-email" label="Email address" error={errors.email?.message}>
+      <FormField id="sign-up-email" label="Email Address" error={errors.email?.message}>
         {(controlProps) => (
           <Input
             {...controlProps}
             type="email"
             autoComplete="email"
-            placeholder="e.g. john@gmail.com"
+            placeholder="e.g John@gmail.com"
             {...form.register("email")}
           />
         )}
       </FormField>
       <PendingButton type="submit" size="lg" className="mt-3 w-full" pending={mutation.isPending} pendingLabel="Creating account…">
-        Sign up
+        Sign Up
       </PendingButton>
     </form>
   );

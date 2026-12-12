@@ -9,7 +9,7 @@ import { isNavItemActive, NAV_ITEMS } from "../nav-items";
 function DesktopNavList({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Main" className="hidden self-stretch md:flex">
-      <ul className="flex items-stretch gap-2">
+      <ul className="flex items-stretch">
         {NAV_ITEMS.map((item) => {
           const active = pathname !== null && isNavItemActive(item, pathname);
           return (
@@ -19,8 +19,8 @@ function DesktopNavList({ pathname }: { pathname: string | null }) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   // The underline marks the active item alongside the weight change, so colour is not the only cue.
-                  "flex items-center border-b-[3px] px-3 text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring",
-                  active ? "border-primary font-semibold text-foreground" : "border-transparent text-gray-800 hover:text-foreground",
+                  "flex items-center border-b-[3px] px-3 text-md outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring",
+                  active ? "border-primary font-semibold text-foreground" : "border-transparent text-foreground hover:border-gray-200",
                 )}
               >
                 {item.label}
