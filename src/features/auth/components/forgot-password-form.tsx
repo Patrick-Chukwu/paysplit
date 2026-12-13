@@ -13,6 +13,7 @@ import { useAuthFormErrors } from "../hooks";
 import { RESET_CODE_COOLDOWN_SECONDS, savePendingEmail } from "../pending-email";
 import { forgotPasswordFormSchema } from "../schemas";
 import type { ForgotPasswordFormValues } from "../types";
+import { AuthModalActions, AuthModalBody } from "./auth-modal";
 
 /** Step one of password reset: the account's email. A code is sent if the account exists. */
 export function ForgotPasswordForm() {
@@ -36,16 +37,20 @@ export function ForgotPasswordForm() {
   });
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
-      {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
-      <FormField id="forgot-email" label="Email" error={form.formState.errors.email?.message}>
-        {(controlProps) => (
-          <Input {...controlProps} type="email" autoComplete="email" placeholder="Enter your email" {...form.register("email")} />
-        )}
-      </FormField>
-      <PendingButton type="submit" size="lg" className="mt-3 w-full" pending={mutation.isPending} pendingLabel="Sending code…">
-        Continue
-      </PendingButton>
+    <form noValidate onSubmit={onSubmit}>
+      <AuthModalBody>
+        {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
+        <FormField id="forgot-email" label="Email" error={form.formState.errors.email?.message}>
+          {(controlProps) => (
+            <Input {...controlProps} type="email" autoComplete="email" placeholder="Enter your email" {...form.register("email")} />
+          )}
+        </FormField>
+      </AuthModalBody>
+      <AuthModalActions>
+        <PendingButton type="submit" size="lg" className="w-full" pending={mutation.isPending} pendingLabel="Sending code…">
+          Continue
+        </PendingButton>
+      </AuthModalActions>
     </form>
   );
 }

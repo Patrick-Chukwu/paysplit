@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { getPostAuthPath } from "./redirect";
 
 describe("getPostAuthPath", () => {
-  it("sends users with KYC to do to onboarding, even with a next page", () => {
-    expect(getPostAuthPath({ nextStep: "kyc" })).toBe("/onboarding");
-    expect(getPostAuthPath({ nextStep: "kyc" }, "/split-rules")).toBe("/onboarding");
+  it("sends users with KYC to do to the welcome step, even with a next page", () => {
+    expect(getPostAuthPath({ nextStep: "kyc" })).toBe("/welcome");
+    expect(getPostAuthPath({ nextStep: "kyc" }, "/split-rules")).toBe("/welcome");
   });
 
   it("sends everyone else to the dashboard", () => {

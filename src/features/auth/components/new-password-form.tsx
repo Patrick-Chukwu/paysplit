@@ -11,6 +11,7 @@ import type { AuthAction } from "../errors";
 import { useAuthFormErrors } from "../hooks";
 import { newPasswordFormSchema } from "../schemas";
 import type { NewPasswordFormValues } from "../types";
+import { AuthModalActions, AuthModalBody } from "./auth-modal";
 import { PasswordRules } from "./password-rules";
 
 type NewPasswordFormProps<TResult> = {
@@ -42,17 +43,21 @@ export function NewPasswordForm<TResult>({ onSubmit, onSuccess, action, submitLa
   });
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
-      {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
-      <FormField id="new-password" label="Password" error={errors.password?.message} hint={<PasswordRules password={password} />}>
-        {(controlProps) => <PasswordInput {...controlProps} autoComplete="new-password" {...form.register("password")} />}
-      </FormField>
-      <FormField id="confirm-password" label="Confirm Password" error={errors.confirmPassword?.message}>
-        {(controlProps) => <PasswordInput {...controlProps} autoComplete="new-password" {...form.register("confirmPassword")} />}
-      </FormField>
-      <PendingButton type="submit" size="lg" className="mt-3 w-full" pending={mutation.isPending} pendingLabel={pendingLabel}>
-        {submitLabel}
-      </PendingButton>
+    <form noValidate onSubmit={handleSubmit}>
+      <AuthModalBody>
+        {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
+        <FormField id="new-password" label="Password" error={errors.password?.message} hint={<PasswordRules password={password} />}>
+          {(controlProps) => <PasswordInput {...controlProps} autoComplete="new-password" placeholder="Enter your password" {...form.register("password")} />}
+        </FormField>
+        <FormField id="confirm-password" label="Confirm Password" error={errors.confirmPassword?.message}>
+          {(controlProps) => <PasswordInput {...controlProps} autoComplete="new-password" placeholder="Enter your password again" {...form.register("confirmPassword")} />}
+        </FormField>
+      </AuthModalBody>
+      <AuthModalActions>
+        <PendingButton type="submit" size="lg" className="w-full" pending={mutation.isPending} pendingLabel={pendingLabel}>
+          {submitLabel}
+        </PendingButton>
+      </AuthModalActions>
     </form>
   );
 }

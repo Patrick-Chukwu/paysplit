@@ -18,6 +18,7 @@ type CodeInputProps = {
   /** Receives the first box, so a form can move focus to the code on a failed submit. */
   ref?: Ref<HTMLInputElement>;
   onBlur?: () => void;
+  className?: string;
 };
 
 const DIGITS_ONLY = /\D/g;
@@ -51,6 +52,7 @@ export function CodeInput({
   disabled,
   ref,
   onBlur,
+  className,
 }: CodeInputProps) {
   const boxes = useRef<Array<HTMLInputElement | null>>([]);
   const labelId = `${id}-label`;
@@ -108,11 +110,12 @@ export function CodeInput({
   }
 
   return (
-    <div role="group" aria-labelledby={labelId} aria-describedby={describedBy} className="flex flex-col gap-2">
-      <label id={labelId} htmlFor={id} className="text-sm font-medium text-foreground">
+    <div role="group" aria-labelledby={labelId} aria-describedby={describedBy} className={cn("flex w-full flex-col gap-2", className)}>
+      <label id={labelId} htmlFor={id} className="text-sm font-medium text-label">
         {label}
       </label>
-      <div className="flex gap-2 sm:gap-3">
+      {/* Boxes shrink together on narrow screens and stop at the design's 60px. */}
+      <div className="flex w-full justify-center gap-2.5">
         {Array.from({ length }, (_, index) => (
           <input
             key={index}
@@ -148,7 +151,7 @@ export function CodeInput({
             }}
             onBlur={onBlur}
             className={cn(
-              "size-12 min-w-0 rounded-xl border border-input bg-card text-center text-lg font-medium text-foreground outline-none transition-colors",
+              "aspect-square min-w-0 max-w-15 flex-1 rounded-control border border-input bg-card text-center text-2xl text-label outline-none transition-colors",
               "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-50",
               "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
             )}

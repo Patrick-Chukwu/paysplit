@@ -33,8 +33,8 @@ function renderForm() {
     user: userEvent.setup(),
     firstName: () => screen.getByLabelText("First Name"),
     lastName: () => screen.getByLabelText("Last Name"),
-    email: () => screen.getByLabelText("Email Address"),
-    submit: () => screen.getByRole("button", { name: "Sign Up" }),
+    email: () => screen.getByLabelText("Email"),
+    submit: () => screen.getByRole("button", { name: "Confirm" }),
   };
 }
 
