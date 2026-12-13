@@ -4,7 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { QueryState } from "@/components/ui/query-state";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatKobo } from "@/lib/money";
+import { Amount } from "../balance-mask";
 import { useCashFlow } from "../hooks";
 import { CASH_FLOW_RANGES, type CashFlowRange } from "../salary-period";
 import { CashFlowChart } from "./cash-flow-chart";
@@ -25,7 +25,7 @@ export function CashFlowCard({ range, dates }: { range: CashFlowRange; dates: { 
   }
 
   return (
-    <section aria-labelledby="cash-flow-title" className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:p-6">
+    <section aria-labelledby="cash-flow-title" className="flex flex-col gap-4 rounded-2xl bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h2 id="cash-flow-title" className="text-base text-foreground">
@@ -33,10 +33,12 @@ export function CashFlowCard({ range, dates }: { range: CashFlowRange; dates: { 
           </h2>
           {cashFlow.data ? (
             <p className="flex flex-wrap items-baseline gap-2">
-              <span className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">{formatKobo(cashFlow.data.monthOverMonth.current)}</span>
+              <span className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">
+                <Amount kobo={cashFlow.data.monthOverMonth.current} />
+              </span>
               {cashFlow.data.monthOverMonth.changePercent !== null ? (
-                <span className="text-xs text-muted-foreground">
-                  <span className="font-medium text-foreground">
+                <span className="text-xs text-gray-700">
+                  <span className={cashFlow.data.monthOverMonth.changePercent < 0 ? "font-medium text-destructive" : "font-medium text-green-700"}>
                     {cashFlow.data.monthOverMonth.changePercent > 0 ? "+" : ""}
                     {cashFlow.data.monthOverMonth.changePercent}%
                   </span>{" "}
@@ -50,18 +52,18 @@ export function CashFlowCard({ range, dates }: { range: CashFlowRange; dates: { 
           <ul aria-label="Legend" className="flex gap-4 text-sm text-foreground">
             <li className="flex items-center gap-2">
               <span aria-hidden="true" className="size-2.5 rounded-full bg-primary" />
-              Wallets (above the line)
+              Wallets<span className="sr-only">, above the line</span>
             </li>
             <li className="flex items-center gap-2">
               <span aria-hidden="true" className="size-2.5 rounded-full bg-black" />
-              Beneficiaries (below)
+              Beneficiaries<span className="sr-only">, below the line</span>
             </li>
           </ul>
           <label htmlFor="cash-flow-range" className="sr-only">
             Date range
           </label>
           <Select value={range} onValueChange={changeRange}>
-            <SelectTrigger id="cash-flow-range" className="h-10 rounded-xl bg-card">
+            <SelectTrigger id="cash-flow-range" size="md" className="rounded-xl bg-card px-4">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

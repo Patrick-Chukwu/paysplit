@@ -7,8 +7,10 @@ import { cn } from "@/lib/utils";
 type SegmentedOption = { value: string; label: string };
 
 type SegmentedControlProps = {
-  /** Visible label for the group, such as "Select Identity Verification Method". */
+  /** Label for the group, such as "Select Identity Verification Method". */
   legend: string;
+  /** Keeps the label for screen readers only, where the segments explain themselves, as with the dashboard's activity tabs. */
+  hideLegend?: boolean;
   required?: boolean;
   options: readonly SegmentedOption[];
   value: string;
@@ -24,11 +26,11 @@ type SegmentedControlProps = {
  * one is announced as checked. The chosen segment is filled and bold, so the
  * choice does not rely on colour alone.
  */
-export function SegmentedControl({ legend, required, options, value, onValueChange, ref, className }: SegmentedControlProps) {
+export function SegmentedControl({ legend, hideLegend, required, options, value, onValueChange, ref, className }: SegmentedControlProps) {
   const legendId = useId();
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <span id={legendId} className="text-sm font-medium text-label">
+      <span id={legendId} className={hideLegend ? "sr-only" : "text-sm font-medium text-label"}>
         {legend}
         {required ? (
           <span aria-hidden="true"> *</span>

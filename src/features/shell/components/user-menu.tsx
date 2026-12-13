@@ -1,17 +1,17 @@
 "use client";
 
-import { BellIcon, LogOutIcon, SettingsIcon } from "lucide-react";
+import { BellIcon, LogOutIcon, SettingsIcon, XIcon } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useDashboardSummary } from "@/features/dashboard/hooks";
+import { SalaryAccountStatus } from "@/features/salary-account/components/salary-account-status";
+import { useSalaryAccount } from "@/features/salary-account/hooks";
+import { salaryAccountState } from "@/features/salary-account/schemas";
 import { SignOutDialog } from "@/features/auth/components/sign-out-dialog";
 import { useCurrentSession } from "@/features/auth/hooks";
 import { UserAvatar } from "@/features/profile/components/user-avatar";
@@ -23,44 +23,103 @@ const triggerClass =
 const sheetLinkClass =
   "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-base text-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring";
 
+/** The account details panel from the design: name and tier, the salary account, Log Out and View Profile. */
+function AccountPanel({ fullName, avatar, onLogOut, onFollow }: { fullName: string; avatar: ReactNode; onLogOut: () => void; onFollow: () => void }) {
+  const summary = useDashboardSummary();
+  const account = useSalaryAccount();
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-center gap-3 border-b border-slate-200 p-5">
+        {avatar}
+        <div className="flex flex-1 flex-col">
+          <p id="account-popover-name" className="text-lg font-medium text-foreground">
+            {fullName}
+          </p>
+          {summary.data ? <p className="text-sm text-gray-700">Tier {summary.data.tier}</p> : null}
+        </div>
+        <PopoverClose aria-label="Close" className="flex size-9 items-center justify-center rounded-lg outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring">
+          <XIcon aria-hidden="true" className="size-5" />
+        </PopoverClose>
+      </div>
+      <div className="flex flex-col gap-4 border-b border-slate-200 p-5">
+        {account.isPending ? (
+          <Skeleton className="h-28 w-full" />
+        ) : !account.data ? (
+          <p role="alert" className="text-sm text-foreground">
+            We could not load your account details.
+          </p>
+        ) : salaryAccountState(account.data) !== "active" || !account.data.accountNumber ? (
+          <SalaryAccountStatus account={account.data} />
+        ) : (
+          <dl className="flex flex-col gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <dt className="text-sm text-gray-700">Account Number:</dt>
+                <dd className="text-2xl text-foreground tabular-nums">{account.data.accountNumber}</dd>
+              </div>
+              <CopyButton value={account.data.accountNumber} label="Copy account number" className="text-green-700" />
+            </div>
+            <div>
+              <dt className="text-sm text-gray-700">Account Name:</dt>
+              <dd className="text-base text-foreground">{account.data.accountName}</dd>
+            </div>
+            {account.data.bankName ? (
+              <div>
+                <dt className="text-sm text-gray-700">Bank Name:</dt>
+                <dd className="text-base text-foreground">{account.data.bankName}</dd>
+              </div>
+            ) : null}
+          </dl>
+        )}
+      </div>
+      <div className="grid grid-cols-2 gap-3 p-5">
+        <Button variant="outline" size="lg" className="bg-card font-normal" onClick={onLogOut}>
+          Log Out
+        </Button>
+        <Link href="/settings" onClick={onFollow} className={cn(buttonVariants({ size: "lg" }), "font-normal")}>
+          View Profile
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 /**
- * The avatar button and its menu: a dropdown on desktop, and a bottom sheet on
- * mobile. Both trap focus while open and return it to the avatar on close.
+ * The avatar button and its account panel: a popover on desktop, and a
+ * bottom sheet on mobile. Both trap focus while open and return it to the
+ * avatar on close; Log Out confirms first.
  */
 export function UserMenu() {
   const { data: session } = useCurrentSession();
   const [signOutOpen, setSignOutOpen] = useState(false);
   // Controlled so the sheet closes when one of its links is followed; the shell stays mounted across pages.
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [popoverOpen, setPopoverOpen] = useState(false);
+  // Sign-out is confirmed after the popover has closed, so Cancel sends focus back to the avatar directly.
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const firstName = session?.user.firstName ?? "";
   const fullName = session ? `${session.user.firstName} ${session.user.lastName}` : "Your account";
   const avatar = <UserAvatar firstName={session?.user.firstName} lastName={session?.user.lastName} imageUrl={session?.user.profileImageUrl} />;
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger className={cn(triggerClass, "hidden md:flex")} aria-label={`Account menu for ${fullName}`}>
+      <Popover modal open={popoverOpen} onOpenChange={setPopoverOpen}>
+        <PopoverTrigger ref={triggerRef} className={cn(triggerClass, "hidden md:flex")} aria-label={`Account menu for ${fullName}`}>
           {avatar}
           <span className="pr-1">{firstName}</span>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-56">
-          <DropdownMenuLabel className="font-normal">
-            <span className="block font-medium text-foreground">{fullName}</span>
-            <span className="block truncate text-muted-foreground">{session?.user.email}</span>
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-            <Link href="/settings">
-              <SettingsIcon aria-hidden="true" />
-              View Profile
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setSignOutOpen(true)}>
-            <LogOutIcon aria-hidden="true" />
-            Log Out
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+        </PopoverTrigger>
+        <PopoverContent aria-labelledby="account-popover-name" className="w-[min(24rem,calc(100vw-2rem))] p-0">
+          <AccountPanel
+            fullName={fullName}
+            avatar={<UserAvatar firstName={session?.user.firstName} lastName={session?.user.lastName} imageUrl={session?.user.profileImageUrl} className="size-10 text-sm" />}
+            onLogOut={() => {
+              setPopoverOpen(false);
+              setSignOutOpen(true);
+            }}
+            onFollow={() => setPopoverOpen(false)}
+          />
+        </PopoverContent>
+      </Popover>
 
       <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
         <DialogTrigger className={cn(triggerClass, "md:hidden")} aria-label={`Account menu for ${fullName}`}>
@@ -104,7 +163,7 @@ export function UserMenu() {
         </DialogContent>
       </Dialog>
 
-      <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} />
+      <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} returnFocusTo={triggerRef} />
     </>
   );
 }

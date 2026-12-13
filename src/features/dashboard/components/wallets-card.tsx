@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { QueryState } from "@/components/ui/query-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useWallets } from "@/features/wallets/hooks";
-import { formatKobo } from "@/lib/money";
+import { Amount } from "../balance-mask";
 import { cn } from "@/lib/utils";
 
 const SHOWN_WALLETS = 3;
@@ -16,12 +16,14 @@ export function WalletsCard() {
   const wallets = useWallets();
   return (
     <section aria-labelledby="wallets-card-title" className="flex flex-col gap-4 rounded-2xl border border-border bg-off-white p-5">
-      <Link href="/destinations" className="flex items-center justify-between gap-2 rounded-sm outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring">
-        <h2 id="wallets-card-title" className="text-base text-foreground">
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="wallets-card-title" className="text-lg text-foreground">
           Wallets
         </h2>
-        <ChevronRightIcon aria-hidden="true" className="size-5" />
-      </Link>
+        <Link href="/destinations" aria-label="All wallets" className="flex size-8 items-center justify-center rounded-lg outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring">
+          <ChevronRightIcon aria-hidden="true" className="size-5" />
+        </Link>
+      </div>
       <QueryState
         query={wallets}
         loading={
@@ -34,10 +36,10 @@ export function WalletsCard() {
         isEmpty={(data) => data.length === 0}
         empty={
           <div className="flex flex-col items-center gap-2 py-8 text-center">
-            <p className="text-base font-medium text-foreground">No wallet yet</p>
-            <p className="text-sm text-muted-foreground">Create a wallet to start setting money aside.</p>
-            <Link href="/destinations" className={cn(buttonVariants(), "mt-2")}>
-              Create wallet
+            <p className="text-xl text-foreground">No wallet yet</p>
+            <p className="max-w-56 text-base text-foreground">You have no wallet to display yet. Create a wallet</p>
+            <Link href="/destinations" className={cn(buttonVariants({ size: "md" }), "mt-1")}>
+              Create Wallet
             </Link>
           </div>
         }
@@ -62,7 +64,9 @@ export function WalletsCard() {
                       <span className="truncate text-sm font-medium text-foreground">{wallet.name}</span>
                       <span className="text-xs text-muted-foreground">{wallet.category.name}</span>
                     </span>
-                    <span className="text-base font-semibold text-foreground tabular-nums">{formatKobo(wallet.balance)}</span>
+                    <span className="text-lg font-medium text-foreground tabular-nums">
+                      <Amount kobo={wallet.balance} />
+                    </span>
                   </Link>
                 </li>
               ))}

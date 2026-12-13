@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apiIncome, cashFlow } from "@/test/fixtures/dashboard";
-import { bucketLabel, cashFlowDates, parseCashFlowRange, salaryReceipt } from "./salary-period";
+import { bucketLabel, cashFlowDates, parseCashFlowRange } from "./salary-period";
 
 const DEC_10 = new Date("2026-12-10T12:00:00+01:00");
 
@@ -25,26 +24,6 @@ describe("parseCashFlowRange", () => {
     expect(parseCashFlowRange("3m")).toBe("3m");
     expect(parseCashFlowRange("12m")).toBe("9m");
     expect(parseCashFlowRange(null)).toBe("9m");
-  });
-});
-
-describe("salaryReceipt", () => {
-  it("reports salary received this month", () => {
-    const flow = cashFlow([{ period: "2026-11", inflow: 85000000 }, { period: "2026-12", inflow: 85000000 }]);
-    expect(salaryReceipt(apiIncome, flow, DEC_10)).toEqual({ kind: "received", amount: 85000000 });
-  });
-
-  it("reports salary as expected, not received, when nothing arrived this month", () => {
-    const flow = cashFlow([{ period: "2026-11", inflow: 85000000 }, { period: "2026-12" }]);
-    expect(salaryReceipt(apiIncome, flow, DEC_10)).toEqual({ kind: "expected", expectedOn: "2026-12-28" });
-  });
-
-  it("has nothing to expect without an income", () => {
-    expect(salaryReceipt(null, cashFlow([{ period: "2026-12" }]), DEC_10)).toEqual({ kind: "no_income" });
-  });
-
-  it("treats a missing current-month bucket as nothing received", () => {
-    expect(salaryReceipt(apiIncome, cashFlow([{ period: "2026-11", inflow: 1 }]), DEC_10).kind).toBe("expected");
   });
 });
 

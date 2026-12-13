@@ -1,6 +1,4 @@
-import type { Income } from "@/features/kyc/types";
 import { toLagosDateString } from "@/lib/dates";
-import type { CashFlow } from "./schemas";
 
 export type CashFlowRange = "3m" | "6m" | "9m";
 
@@ -27,28 +25,6 @@ export function cashFlowDates(range: CashFlowRange, now: Date): { from: string; 
   const start = new Date(Date.UTC(year, month - 1 - (months - 1), 1));
   const from = `${start.getUTCFullYear()}-${String(start.getUTCMonth() + 1).padStart(2, "0")}-01`;
   return { from, to: today };
-}
-
-export type SalaryReceipt =
-  /** Salary arrived this month. */
-  | { kind: "received"; amount: number }
-  /** An income is set up but nothing has arrived this month yet. */
-  | { kind: "expected"; expectedOn: string }
-  /** No income saved, so there is nothing to expect. */
-  | { kind: "no_income" };
-
-/**
- * Whether this month's salary has arrived, from the cash-flow bucket for the
- * current Lagos month. The expected date is the API's `nextPayday` and is
- * always presented as expected, never as confirmed.
- */
-export function salaryReceipt(income: Income | null, cashFlow: CashFlow, now: Date): SalaryReceipt {
-  const currentPeriod = toLagosDateString(now).slice(0, 7);
-  const received = cashFlow.buckets.find((bucket) => bucket.period === currentPeriod)?.inflow ?? 0;
-  if (received > 0) {
-    return { kind: "received", amount: received };
-  }
-  return income ? { kind: "expected", expectedOn: income.nextPayday } : { kind: "no_income" };
 }
 
 /** "28 Nov" style labels for daily buckets, "Nov 26" for monthly ones, as in the chart design. */
