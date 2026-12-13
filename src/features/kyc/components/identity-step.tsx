@@ -2,150 +2,116 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import { Controller, useForm, useWatch, type Control, type FieldPath, type FieldValues } from "react-hook-form";
+import { CircleCheckIcon } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { PendingButton } from "@/components/ui/pending-button";
 import { QueryState } from "@/components/ui/query-state";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { uploadInternationalIdentity, verifyNigeriaIdentity } from "../api";
 import { useCountries, useKycFormErrors, useRefreshOnboarding } from "../hooks";
-import { internationalIdentityFormSchema, nigeriaIdentityFormSchema } from "../schemas";
-import type { InternationalIdentityFormValues, KycStatusResponse, NigeriaIdentityFormValues } from "../types";
-import { StepFrame } from "./step-frame";
+import { imageFileSchema, internationalIdentityFormSchema, nigeriaIdentityFormSchema } from "../schemas";
+import type { Country, InternationalIdentityFormValues, KycStatusResponse, NigeriaIdentityFormValues } from "../types";
+import { DocumentDropzone } from "./document-dropzone";
 
-type ChoiceOption = { value: string; label: string; description?: string };
+type Region = "nigeria" | "international";
 
-/** A labelled radio group in a fieldset, with its error linked for screen readers. */
-function ChoiceField<TValues extends FieldValues>({
-  control,
-  name,
-  legend,
-  options,
-  error,
-}: {
-  control: Control<TValues>;
-  name: FieldPath<TValues>;
-  legend: string;
-  options: ChoiceOption[];
-  error?: string;
-}) {
-  const errorId = `${name}-error`;
-  return (
-    <fieldset className="flex flex-col gap-3" aria-describedby={error ? errorId : undefined}>
-      <legend className="mb-3 text-sm font-medium text-foreground">{legend}</legend>
-      <Controller
-        control={control}
-        name={name}
-        render={({ field }) => (
-          <RadioGroup value={field.value} onValueChange={field.onChange} className="grid gap-3 sm:grid-cols-2" aria-invalid={Boolean(error)}>
-            {options.map((option, index) => (
-              <label
-                key={option.value}
-                htmlFor={`${name}-${option.value}`}
-                className="flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-input bg-card px-4 py-3 has-[[data-state=checked]]:border-foreground"
-              >
-                <RadioGroupItem id={`${name}-${option.value}`} value={option.value} ref={index === 0 ? field.ref : undefined} />
-                <span className="flex flex-col">
-                  <span className="text-sm font-medium text-foreground">{option.label}</span>
-                  {option.description ? <span className="text-sm text-muted-foreground">{option.description}</span> : null}
-                </span>
-              </label>
-            ))}
-          </RadioGroup>
-        )}
-      />
-      {error ? (
-        <p id={errorId} className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
-    </fieldset>
-  );
-}
+const REGIONS: readonly { value: Region; label: string; detail: string }[] = [
+  { value: "nigeria", label: "Nigeria Identity", detail: "BVN + NIN" },
+  { value: "international", label: "International ID", detail: "Passport / Driver's License" },
+];
+
+const NIGERIA_METHODS = [
+  { value: "bvn", label: "Bank Verification Number (BVN)" },
+  { value: "nin", label: "National ID (NIN)" },
+] as const;
+
+const DOCUMENT_TYPES = [
+  { value: "passport", label: "Passport" },
+  { value: "drivers_license", label: "Driver's License" },
+] as const;
+
+const PRIVACY_NOTE =
+  "Your identifier is strictly encrypted and transmitted via secure TLS to the approved verification provider. It is never logged in plaintext.";
 
 const METHOD_HINTS: Record<NigeriaIdentityFormValues["method"], string> = {
-  bvn: "Dial *565*0# on your registered mobile number to get your BVN. It is encrypted and sent only to the verification provider.",
-  nin: "Your NIN is on your NIN slip or the NIMC app. It is encrypted and sent only to the verification provider.",
+  bvn: `Dial *565*0# on your registered mobile number to check BVN. ${PRIVACY_NOTE}`,
+  nin: `Find your NIN on your NIN slip or in the NIMC app. ${PRIVACY_NOTE}`,
 };
 
-function NigeriaIdentityForm({ methods }: { methods: string[] }) {
+type StepDoneProps = { onDone: () => void };
+
+function SubmitRow({ children }: { children: ReactNode }) {
+  return <div className="mt-auto pt-10">{children}</div>;
+}
+
+function NigeriaIdentityForm({ methods, onDone }: StepDoneProps & { methods: string[] }) {
   const refresh = useRefreshOnboarding();
   const form = useForm<NigeriaIdentityFormValues>({
     resolver: zodResolver(nigeriaIdentityFormSchema),
-    defaultValues: { method: "bvn", idNumber: "" },
+    defaultValues: { method: methods.includes("bvn") || methods.length === 0 ? "bvn" : "nin", idNumber: "" },
   });
   const { formError, alertRef, showError, clearFormError } = useKycFormErrors(form, "identity-nigeria");
   const mutation = useMutation({ mutationFn: verifyNigeriaIdentity });
   const method = useWatch({ control: form.control, name: "method" });
   const { errors } = form.formState;
-  const options: ChoiceOption[] = [
-    { value: "bvn", label: "Bank Verification Number (BVN)" },
-    { value: "nin", label: "National ID (NIN)" },
-  ].filter((option) => methods.includes(option.value));
+  const options = NIGERIA_METHODS.filter((option) => methods.length === 0 || methods.includes(option.value));
+  const methodName = method === "nin" ? "NIN" : "BVN";
 
   const onSubmit = form.handleSubmit(async (values) => {
     clearFormError();
     try {
       await mutation.mutateAsync(values);
       await refresh();
+      onDone();
     } catch (error) {
       showError(error);
     }
   });
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
+    <form noValidate onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
       {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
-      <ChoiceField control={form.control} name="method" legend="Select Identity Verification Method" options={options} error={errors.method?.message} />
+      <Controller
+        control={form.control}
+        name="method"
+        render={({ field }) => (
+          <SegmentedControl
+            legend="Select Identity Verification Method"
+            required
+            options={options}
+            value={field.value}
+            onValueChange={field.onChange}
+            ref={field.ref}
+          />
+        )}
+      />
       <FormField
         id="kyc-id-number"
-        label={method === "nin" ? "NIN" : "BVN"}
+        label={`Your ${methodName}`}
         error={errors.idNumber?.message}
-        hint={<p className="text-sm text-muted-foreground">{METHOD_HINTS[method]}</p>}
+        hint={<p className="text-sm text-slate-600">{METHOD_HINTS[method]}</p>}
       >
         {(controlProps) => (
           <Input {...controlProps} inputMode="numeric" autoComplete="off" maxLength={11} placeholder="e.g. 22234918239" {...form.register("idNumber")} />
         )}
       </FormField>
-      <PendingButton type="submit" size="lg" className="mt-4 w-full" pending={mutation.isPending} pendingLabel="Verifying…">
-        Verify {method === "nin" ? "NIN" : "BVN"}
-      </PendingButton>
+      <SubmitRow>
+        <PendingButton type="submit" size="lg" className="w-full" pending={mutation.isPending} pendingLabel="Verifying…">
+          Verify {methodName}
+        </PendingButton>
+      </SubmitRow>
     </form>
   );
 }
 
-function FileField({
-  id,
-  label,
-  hint,
-  error,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  hint: string;
-  error?: string;
-  onChange: (file: File | undefined) => void;
-}) {
-  return (
-    <FormField id={id} label={label} error={error} hint={<p className="text-sm text-muted-foreground">{hint}</p>}>
-      {(controlProps) => (
-        <Input
-          {...controlProps}
-          type="file"
-          accept="image/png,image/jpeg"
-          className="h-auto py-3"
-          onChange={(event) => onChange(event.target.files?.[0])}
-        />
-      )}
-    </FormField>
-  );
-}
-
-function InternationalIdentityForm() {
+function InternationalIdentityForm({ onDone }: StepDoneProps) {
   const refresh = useRefreshOnboarding();
   const form = useForm<InternationalIdentityFormValues>({
     resolver: zodResolver(internationalIdentityFormSchema),
@@ -153,70 +119,157 @@ function InternationalIdentityForm() {
   });
   const { formError, alertRef, showError, clearFormError } = useKycFormErrors(form, "identity-international");
   const mutation = useMutation({ mutationFn: uploadInternationalIdentity });
+  const documentType = useWatch({ control: form.control, name: "documentType" });
   const { errors } = form.formState;
+
+  /** Checks type and size as soon as a file is picked, so a wrong file never waits for the upload to fail. */
+  function pickFile(name: "front" | "back", file: File | undefined, onChange: (file: File | undefined) => void) {
+    if (!file) return;
+    const result = imageFileSchema.safeParse(file);
+    if (!result.success) {
+      form.setError(name, { message: result.error.issues[0]?.message ?? "Upload a PNG or JPG image." });
+      return;
+    }
+    form.clearErrors(name);
+    onChange(file);
+  }
 
   const onSubmit = form.handleSubmit(async (values) => {
     clearFormError();
     try {
-      await mutation.mutateAsync(values);
+      // A passport has no back, so a back picked before switching type is not sent.
+      await mutation.mutateAsync(values.documentType === "passport" ? { ...values, back: undefined } : values);
       await refresh();
+      onDone();
     } catch (error) {
       showError(error);
     }
   });
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
+    <form noValidate onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
       {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
-      <ChoiceField
+      <Controller
         control={form.control}
         name="documentType"
-        legend="Document type"
-        options={[
-          { value: "passport", label: "Passport" },
-          { value: "drivers_license", label: "Driver's License" },
-        ]}
-        error={errors.documentType?.message}
+        render={({ field }) => (
+          <SegmentedControl
+            legend="Select Identity Verification Method"
+            required
+            options={DOCUMENT_TYPES}
+            value={field.value}
+            onValueChange={field.onChange}
+            ref={field.ref}
+          />
+        )}
       />
       <Controller
         control={form.control}
         name="front"
         render={({ field }) => (
-          <FileField
+          <DocumentDropzone
             id="kyc-document-front"
-            label="Front of the document"
-            hint="PNG or JPG, up to 2MB. Make sure every corner is in the photo."
+            srLabel={documentType === "passport" ? "Passport photo page" : "Front of the licence"}
+            caption={documentType === "drivers_license" ? "Front of the licence" : undefined}
+            file={field.value}
             error={errors.front?.message}
-            onChange={field.onChange}
+            onFile={(file) => pickFile("front", file, field.onChange)}
           />
         )}
       />
-      <Controller
-        control={form.control}
-        name="back"
-        render={({ field }) => (
-          <FileField
-            id="kyc-document-back"
-            label="Back of the document (if it has one)"
-            hint="Optional. PNG or JPG, up to 2MB."
-            error={errors.back?.message}
-            onChange={field.onChange}
-          />
-        )}
-      />
-      <PendingButton type="submit" size="lg" className="mt-4 w-full" pending={mutation.isPending} pendingLabel="Uploading…">
-        Submit for verification
-      </PendingButton>
+      {documentType === "drivers_license" ? (
+        <Controller
+          control={form.control}
+          name="back"
+          render={({ field }) => (
+            <DocumentDropzone
+              id="kyc-document-back"
+              caption="Back of the licence (optional)"
+              file={field.value}
+              error={errors.back?.message}
+              onFile={(file) => pickFile("back", file, field.onChange)}
+            />
+          )}
+        />
+      ) : null}
+      <SubmitRow>
+        <PendingButton type="submit" size="lg" className="w-full" pending={mutation.isPending} pendingLabel="Uploading…">
+          Submit for verification
+        </PendingButton>
+      </SubmitRow>
     </form>
   );
 }
 
-/** Step 2: BVN or NIN for Nigeria, a passport or driver's licence elsewhere. */
-export function IdentityStep({ kyc }: { kyc: KycStatusResponse }) {
+/** The region cards: a radio group whose options are drawn as bordered cards. */
+function RegionChoice({ value, onChange }: { value: Region; onChange: (region: Region) => void }) {
+  return (
+    <RadioGroup
+      aria-label="Verification region"
+      value={value}
+      onValueChange={(next) => onChange(next as Region)}
+      className="grid gap-3 sm:grid-cols-2"
+    >
+      {REGIONS.map((region) => (
+        <label
+          key={region.value}
+          htmlFor={`kyc-region-${region.value}`}
+          className="flex min-h-16 cursor-pointer items-start justify-between gap-3 rounded-xl border border-slate-200 bg-card px-3 py-2.5 has-[[data-state=checked]]:border-black"
+        >
+          <span className="flex flex-col gap-0.5">
+            <span className="text-sm text-foreground">{region.label}</span>
+            <span className="text-sm text-slate-600">{region.detail}</span>
+          </span>
+          <RadioGroupItem
+            id={`kyc-region-${region.value}`}
+            value={region.value}
+            className="mt-0.5 size-6 border-slate-300 data-checked:border-2 data-checked:border-black data-checked:bg-card [&_[data-slot=radio-group-indicator]>span]:size-3 [&_[data-slot=radio-group-indicator]>span]:bg-black"
+          />
+        </label>
+      ))}
+    </RadioGroup>
+  );
+}
+
+/** What a completed identity step shows when the user comes back to it: the result, never the form again. */
+function IdentityDone({ identity, onContinue }: { identity: KycStatusResponse["steps"]["identity"]; onContinue: () => void }) {
+  const method = identity.method?.toUpperCase();
+  return (
+    <div className="flex flex-1 flex-col gap-4">
+      <p className="flex items-start gap-3 rounded-xl border border-slate-200 p-4 text-base text-foreground">
+        <CircleCheckIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-green-500" />
+        <span>
+          Your identity is verified
+          {method && identity.maskedIdNumber ? ` with ${method} ${identity.maskedIdNumber}` : ""}. You do not need to do this step again.
+        </span>
+      </p>
+      <SubmitRow>
+        <Button size="lg" className="w-full" onClick={onContinue}>
+          Continue
+        </Button>
+      </SubmitRow>
+    </div>
+  );
+}
+
+type IdentityStepProps = StepDoneProps & {
+  kyc: KycStatusResponse;
+  /** True when the user went back to a step already verified. */
+  completed: boolean;
+};
+
+/**
+ * Step 2: BVN or NIN for Nigeria, a passport or driver's licence elsewhere.
+ * The region follows the profile's country but the user may change it.
+ */
+export function IdentityStep({ kyc, completed, onDone }: IdentityStepProps) {
   const countries = useCountries();
   const identity = kyc.steps.identity;
+  if (completed) {
+    return <IdentityDone identity={identity} onContinue={onDone} />;
+  }
   return (
-    <StepFrame title="Select Verification Region" description="Provide government identification credentials corresponding to your country.">
+    <div className="flex flex-1 flex-col gap-6">
       {identity.attemptsRemaining !== null && identity.attemptsRemaining <= 2 ? (
         <p className="rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm text-foreground">
           {identity.attemptsRemaining === 1 ? "You have 1 attempt left." : `You have ${identity.attemptsRemaining} attempts left.`}
@@ -224,14 +277,39 @@ export function IdentityStep({ kyc }: { kyc: KycStatusResponse }) {
       ) : null}
       <QueryState
         query={countries}
-        loading={<Skeleton className="h-64 w-full" />}
+        loading={
+          <div className="flex flex-col gap-6">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Skeleton className="h-16 rounded-xl" />
+              <Skeleton className="h-16 rounded-xl" />
+            </div>
+            <Skeleton className="h-40 w-full" />
+          </div>
+        }
         errorMessage="We could not load the verification options."
       >
-        {(data) => {
-          const country = data.find((c) => c.code === kyc.steps.profile.countryCode);
-          return country?.region === "nigeria" ? <NigeriaIdentityForm methods={country.methods} /> : <InternationalIdentityForm />;
-        }}
+        {(data) => <IdentityForms countryCode={kyc.steps.profile.countryCode} countries={data} onDone={onDone} />}
       </QueryState>
-    </StepFrame>
+    </div>
+  );
+}
+
+function IdentityForms({
+  countryCode,
+  countries,
+  onDone,
+}: StepDoneProps & { countryCode: string | null; countries: Country[] }) {
+  const country = countries.find((c) => c.code === countryCode);
+  const [region, setRegion] = useState<Region>(country?.region === "nigeria" ? "nigeria" : "international");
+  const nigeria = countries.find((c) => c.region === "nigeria");
+  return (
+    <div className="flex flex-1 flex-col gap-6">
+      <RegionChoice value={region} onChange={setRegion} />
+      {region === "nigeria" ? (
+        <NigeriaIdentityForm methods={nigeria?.methods ?? []} onDone={onDone} />
+      ) : (
+        <InternationalIdentityForm onDone={onDone} />
+      )}
+    </div>
   );
 }

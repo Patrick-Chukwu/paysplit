@@ -30,30 +30,16 @@ describe("getWizardPosition", () => {
     expect(position).toMatchObject({ kind: "step", step: "liveness" });
   });
 
-  it("moves on to income when KYC is complete", () => {
+  it("is complete when KYC is complete, since income belongs to the setup checklist", () => {
     const position = getWizardPosition(kycStatus({ kycStatus: "approved", currentStep: null }), onboarding({ kycCompleted: true }));
-    expect(position).toMatchObject({ kind: "step", step: "income" });
+    expect(position.kind).toBe("complete");
     expect(completedSteps(position)).toEqual(["identity", "liveness", "profile"]);
   });
 
   it("never sends the user back to a KYC step once KYC is complete", () => {
     // The steps may look unfinished, but onboarding says KYC is done.
     const position = getWizardPosition(kycStatus({ currentStep: "profile" }), onboarding({ kycCompleted: true }));
-    expect(position).toMatchObject({ kind: "step", step: "income" });
-  });
-
-  it("is complete when KYC and income are both done", () => {
-    const position = getWizardPosition(
-      kycStatus({ kycStatus: "approved", currentStep: null }),
-      onboarding({ kycCompleted: true, salaryDateSet: true }),
-    );
     expect(position.kind).toBe("complete");
-  });
-
-  it("does not ask for income before KYC, even when income is already saved", () => {
-    const position = getWizardPosition(kycStatus({ profile: { completed: true }, currentStep: "identity" }), onboarding({ salaryDateSet: true }));
-    expect(position).toMatchObject({ kind: "step", step: "identity" });
-    expect(completedSteps(position)).toEqual(["income", "profile"]);
   });
 
   it("waits while liveness is pending review instead of asking for it again", () => {

@@ -95,6 +95,11 @@
 
   --shadow-xs: 0 1px 2px 0 rgb(16 24 40 / 0.05);
   --shadow-sm: 0 1px 2px 0 rgb(16 24 40 / 0.05);
+  /* Fades everything around the liveness face guide, as the KYC frame does. */
+  --shadow-face-guide: 0 0 0 100vmax rgb(255 255 255 / 0.55);
+
+  /* The camera preview in the KYC liveness frame: 704 by 329. */
+  --aspect-camera: 704 / 329;
 
   /* Desktop frames are 1440 wide with no narrower content column. */
   --container-page: 90rem;

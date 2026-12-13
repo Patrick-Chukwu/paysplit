@@ -298,7 +298,7 @@ export function SplitRuleForm(props: SplitRuleFormProps) {
             name="destinationId"
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange} name={field.name} disabled={options.length === 0}>
-                <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-control w-full rounded-control bg-card px-4 text-base shadow-xs">
+                <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-control data-[size=default]:h-control w-full rounded-control bg-card px-4 text-base shadow-xs">
                   <SelectValue placeholder="Select" />
                 </SelectTrigger>
                 <SelectContent>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { CameraIcon, RotateCcwIcon, SunIcon, UserRoundIcon, GlassesIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { RotateCcwIcon } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { Input } from "@/components/ui/input";
@@ -12,10 +12,8 @@ import { uploadSelfie } from "../api";
 import { toKycFormError } from "../errors";
 import { useRefreshOnboarding } from "../hooks";
 import { imageFileSchema } from "../schemas";
-import { StepFrame } from "./step-frame";
 
 type Phase =
-  | { kind: "intro" }
   | { kind: "starting" }
   | { kind: "camera"; stream: MediaStream }
   | { kind: "fallback"; reason: string }
@@ -43,22 +41,72 @@ function captureFrame(video: HTMLVideoElement): Promise<Blob> {
 
 function cameraErrorReason(error: unknown): string {
   if (error instanceof DOMException && (error.name === "NotAllowedError" || error.name === "SecurityError")) {
-    return "Camera access was blocked. You can allow it in your browser settings, or take a selfie with your device instead.";
+    return "Camera access was blocked, so we cannot take your photo here. You can allow the camera in your browser settings and try again, or upload a clear selfie instead.";
   }
   if (error instanceof DOMException && (error.name === "NotFoundError" || error.name === "OverconstrainedError")) {
-    return "We could not find a camera on this device. Take or choose a selfie instead.";
+    return "We could not find a camera on this device. Upload a clear selfie instead.";
   }
-  return "We could not start your camera. Take or choose a selfie instead.";
+  return "We could not start your camera. Upload a clear selfie instead.";
 }
 
-/** Step 3: a selfie, taken with the camera or, if that is unavailable, chosen from the device. */
-export function LivenessStep() {
+/** Asks for the front camera and resolves to the phase to show: the live camera, or the upload fallback with the reason. */
+async function openCamera(): Promise<Phase> {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return { kind: "fallback", reason: "Your browser cannot use the camera here. Upload a clear selfie instead." };
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+    return { kind: "camera", stream };
+  } catch (cameraError) {
+    return { kind: "fallback", reason: cameraErrorReason(cameraError) };
+  }
+}
+
+/** The camera box with its oval face guide; everything outside the oval is faded. */
+function CameraFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative aspect-4/3 w-full overflow-hidden rounded-2xl bg-gray-100 sm:aspect-camera">
+      {children}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <div className="aspect-4/5 h-4/5 rounded-[50%] border-4 border-green-500 shadow-face-guide" />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Step 3: a selfie taken with the camera, which starts as soon as the step
+ * opens. If the camera is blocked or missing, the user is told why and can
+ * upload a photo instead.
+ */
+export function LivenessStep({ onSubmitted }: { onSubmitted: () => void }) {
   const refresh = useRefreshOnboarding();
-  const [phase, setPhase] = useState<Phase>({ kind: "intro" });
+  const [phase, setPhase] = useState<Phase>({ kind: "starting" });
   const [error, setError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
   const upload = useMutation({ mutationFn: uploadSelfie });
+
+  async function startCamera() {
+    setError(null);
+    setPhase({ kind: "starting" });
+    setPhase(await openCamera());
+  }
+
+  // The frame shows the camera straight away, so it starts when the step opens.
+  useEffect(() => {
+    let cancelled = false;
+    void openCamera().then((next) => {
+      if (!cancelled) {
+        setPhase(next);
+      } else if (next.kind === "camera") {
+        stopStream(next.stream);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Attach the stream once the video element exists, and stop the camera
   // whenever this phase ends, including when the user leaves the page.
@@ -81,27 +129,24 @@ export function LivenessStep() {
     if (error) alertRef.current?.focus();
   }, [error]);
 
-  async function startCamera() {
+  async function submit(photo: Blob) {
     setError(null);
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setPhase({ kind: "fallback", reason: "Your browser cannot use the camera here. Take or choose a selfie instead." });
-      return;
-    }
-    setPhase({ kind: "starting" });
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
-      setPhase({ kind: "camera", stream });
-    } catch (cameraError) {
-      setPhase({ kind: "fallback", reason: cameraErrorReason(cameraError) });
+      await upload.mutateAsync(photo);
+      await refresh();
+      onSubmitted();
+    } catch (uploadError) {
+      setError(toKycFormError(uploadError, "liveness").message);
     }
   }
 
-  async function takePhoto() {
+  async function takeShot() {
     const video = videoRef.current;
     if (!video || video.videoWidth === 0) return;
     try {
       const photo = await captureFrame(video);
       setPhase({ kind: "preview", photo, url: URL.createObjectURL(photo), from: "camera" });
+      await submit(photo);
     } catch {
       setError("We could not take the photo. Try again.");
     }
@@ -118,65 +163,15 @@ export function LivenessStep() {
     setPhase({ kind: "preview", photo: file, url: URL.createObjectURL(file), from: "file" });
   }
 
-  async function submit(photo: Blob) {
-    setError(null);
-    try {
-      await upload.mutateAsync(photo);
-      await refresh();
-    } catch (uploadError) {
-      setError(toKycFormError(uploadError, "liveness").message);
-    }
-  }
-
   return (
-    <StepFrame title="Biometric Liveness Verification" description="Ensure you are in good lighting. Look directly into the camera frame.">
+    <div className="flex flex-1 flex-col gap-4">
       {error ? <FormAlert ref={alertRef}>{error}</FormAlert> : null}
-
-      {phase.kind === "intro" || phase.kind === "starting" ? (
-        <div className="flex flex-col gap-6">
-          <ul className="flex flex-col gap-3 text-sm text-foreground">
-            <li className="flex items-center gap-3">
-              <SunIcon aria-hidden="true" className="size-5 shrink-0 text-primary" />
-              Find good, even light, facing you rather than behind you.
-            </li>
-            <li className="flex items-center gap-3">
-              <UserRoundIcon aria-hidden="true" className="size-5 shrink-0 text-primary" />
-              Look straight at the camera with your whole face in the circle.
-            </li>
-            <li className="flex items-center gap-3">
-              <GlassesIcon aria-hidden="true" className="size-5 shrink-0 text-primary" />
-              Remove hats and sunglasses.
-            </li>
-          </ul>
-          <p className="text-sm text-muted-foreground">Your browser will ask to use the camera. The photo is only used to verify your identity.</p>
-          <PendingButton size="lg" className="w-full" onClick={startCamera} pending={phase.kind === "starting"} pendingLabel="Starting camera…">
-            <CameraIcon aria-hidden="true" />
-            Start camera
-          </PendingButton>
-        </div>
-      ) : null}
-
-      {phase.kind === "camera" ? (
-        <div className="flex flex-col items-center gap-6">
-          <div className="relative w-full overflow-hidden rounded-2xl bg-gray-100">
-            {/* Mirrored like a mirror, which is what people expect when framing a selfie. */}
-            <video ref={videoRef} playsInline muted aria-label="Camera preview" className="mx-auto aspect-[4/3] w-full -scale-x-100 object-cover" />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="aspect-square h-4/5 rounded-full border-4 border-green-500" />
-            </div>
-          </div>
-          <p className="text-sm text-foreground">Position your face inside the circle.</p>
-          <Button size="lg" className="w-full" onClick={takePhoto}>
-            Take shot
-          </Button>
-        </div>
-      ) : null}
 
       {phase.kind === "fallback" ? (
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-foreground">{phase.reason}</p>
+          <p className="rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm text-foreground">{phase.reason}</p>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="kyc-selfie-file" className="text-sm font-medium">
+            <Label htmlFor="kyc-selfie-file" className="text-sm font-medium text-label">
               Selfie photo
             </Label>
             <Input
@@ -184,37 +179,68 @@ export function LivenessStep() {
               type="file"
               accept="image/png,image/jpeg"
               capture="user"
+              aria-describedby="kyc-selfie-hint"
               className="h-auto py-3"
               onChange={(event) => chooseFile(event.target.files?.[0])}
             />
-            <p className="text-sm text-muted-foreground">PNG or JPG, up to 2MB.</p>
+            <p id="kyc-selfie-hint" className="text-sm text-slate-600">
+              PNG or JPG, up to 2MB. Face the camera in good light with your whole face in the photo.
+            </p>
           </div>
           <Button variant="link" className="self-start px-0" onClick={startCamera}>
             Try the camera again
           </Button>
         </div>
-      ) : null}
+      ) : (
+        <div className="flex flex-col items-center gap-5">
+          <CameraFrame>
+            {phase.kind === "preview" ? (
+              // eslint-disable-next-line @next/next/no-img-element -- a local object URL, which next/image cannot optimise.
+              <img src={phase.url} alt="Your selfie" className="size-full object-cover" />
+            ) : (
+              <>
+                {/* Mirrored, which is what people expect when framing a selfie. */}
+                <video ref={videoRef} playsInline muted aria-label="Camera preview" className="size-full -scale-x-100 object-cover" />
+                {phase.kind === "starting" ? (
+                  <p className="absolute inset-x-0 top-4 text-center text-sm text-slate-600">Starting camera…</p>
+                ) : null}
+              </>
+            )}
+          </CameraFrame>
+          <p className="text-sm font-medium text-foreground">Position your face inside the oval</p>
+        </div>
+      )}
 
-      {phase.kind === "preview" ? (
-        <div className="flex flex-col items-center gap-6">
-          {/* eslint-disable-next-line @next/next/no-img-element -- a local object URL, which next/image cannot optimise. */}
-          <img src={phase.url} alt="Your selfie" className="aspect-square w-56 rounded-full object-cover" />
-          <div className="grid w-full gap-3 sm:grid-cols-2">
+      <div className="mt-auto flex flex-col gap-3 pt-6 sm:flex-row">
+        {phase.kind === "starting" || phase.kind === "camera" ? (
+          <Button size="lg" className="flex-1" onClick={takeShot} disabled={phase.kind === "starting"}>
+            Take shot
+          </Button>
+        ) : null}
+        {phase.kind === "preview" && phase.from === "camera" ? (
+          // A failed shot is retaken rather than sent again: the same frame would fail the same way.
+          <PendingButton size="lg" className="flex-1" onClick={startCamera} pending={upload.isPending} pendingLabel="Checking your selfie…">
+            <RotateCcwIcon aria-hidden="true" />
+            Retake
+          </PendingButton>
+        ) : null}
+        {phase.kind === "preview" && phase.from === "file" ? (
+          <>
             <Button
               variant="outline"
               size="lg"
-              onClick={() => (phase.from === "camera" ? startCamera() : setPhase({ kind: "fallback", reason: "Choose another selfie." }))}
+              className="flex-1 bg-card"
               disabled={upload.isPending}
+              onClick={() => setPhase({ kind: "fallback", reason: "Choose another selfie." })}
             >
-              <RotateCcwIcon aria-hidden="true" />
-              Retake
+              Choose another
             </Button>
-            <PendingButton size="lg" onClick={() => submit(phase.photo)} pending={upload.isPending} pendingLabel="Checking your selfie…">
+            <PendingButton size="lg" className="flex-1" onClick={() => submit(phase.photo)} pending={upload.isPending} pendingLabel="Checking your selfie…">
               Use this photo
             </PendingButton>
-          </div>
-        </div>
-      ) : null}
-    </StepFrame>
+          </>
+        ) : null}
+      </div>
+    </div>
   );
 }
