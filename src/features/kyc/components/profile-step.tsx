@@ -12,16 +12,24 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { QueryState } from "@/components/ui/query-state";
 import { saveKycProfile } from "../api";
 import { useCountries, useKycFormErrors, useRefreshOnboarding } from "../hooks";
-import { phoneExample } from "../phone";
+import { phoneExample, toNationalNumber } from "../phone";
 import { profileFormSchema } from "../schemas";
 import type { Country, KycStatusResponse, ProfileFormInput, ProfileFormOutput } from "../types";
-import { StepFrame } from "./step-frame";
 
-function ProfileForm({ countries, profile }: { countries: Country[]; profile: KycStatusResponse["steps"]["profile"] }) {
+type ProfileStepProps = {
+  profile: KycStatusResponse["steps"]["profile"];
+  /** Runs once the profile is saved and onboarding has been refetched. */
+  onSaved: () => void;
+};
+
+function ProfileForm({ countries, profile, onSaved }: ProfileStepProps & { countries: Country[] }) {
   const refresh = useRefreshOnboarding();
   const form = useForm<ProfileFormInput, unknown, ProfileFormOutput>({
     resolver: zodResolver(profileFormSchema),
-    defaultValues: { countryCode: profile.countryCode ?? "NG", phoneNumber: profile.phoneNumber ?? "" },
+    defaultValues: {
+      countryCode: profile.countryCode ?? "NG",
+      phoneNumber: profile.phoneNumber ? toNationalNumber(profile.countryCode ?? "NG", profile.phoneNumber) : "",
+    },
   });
   const { formError, alertRef, showError, clearFormError } = useKycFormErrors(form, "profile");
   const mutation = useMutation({ mutationFn: saveKycProfile });
@@ -34,13 +42,14 @@ function ProfileForm({ countries, profile }: { countries: Country[]; profile: Ky
     try {
       await mutation.mutateAsync(values);
       await refresh();
+      onSaved();
     } catch (error) {
       showError(error);
     }
   });
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
+    <form noValidate onSubmit={onSubmit} className="flex flex-1 flex-col gap-4">
       {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
       <FormField id="kyc-country" label="Country" error={errors.countryCode?.message}>
         {(controlProps) => (
@@ -49,7 +58,7 @@ function ProfileForm({ countries, profile }: { countries: Country[]; profile: Ky
             name="countryCode"
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange} name={field.name}>
-                <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-control w-full rounded-control bg-card px-4 text-base shadow-xs">
+                <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-control data-[size=default]:h-control w-full rounded-control bg-card px-4 text-base shadow-xs">
                   <SelectValue placeholder="Choose your country" />
                 </SelectTrigger>
                 <SelectContent>
@@ -64,15 +73,12 @@ function ProfileForm({ countries, profile }: { countries: Country[]; profile: Ky
           />
         )}
       </FormField>
-      <FormField
-        id="kyc-phone"
-        label="Mobile Phone Number"
-        error={errors.phoneNumber?.message}
-        hint={<p className="text-sm text-muted-foreground">We&apos;ll use this number for verification and messages about your account.</p>}
-      >
+      <FormField id="kyc-phone" label="Mobile Phone Number" error={errors.phoneNumber?.message}>
         {(controlProps) => (
-          <div className="flex">
-            <span className="flex h-control items-center rounded-l-control border border-r-0 border-input bg-muted px-4 text-base text-foreground">
+          // The dial code follows the country above rather than being chosen
+          // separately, so the two can never disagree.
+          <div className="flex h-control rounded-control border border-input bg-card shadow-xs focus-within:border-ring focus-within:ring-3 focus-within:ring-ring has-[[aria-invalid=true]]:border-destructive">
+            <span className="flex items-center border-r border-input px-3 text-base text-label">
               <span className="sr-only">Country code </span>
               {country?.dialCode ?? "+"}
             </span>
@@ -81,37 +87,36 @@ function ProfileForm({ countries, profile }: { countries: Country[]; profile: Ky
               type="tel"
               autoComplete="tel-national"
               placeholder={phoneExample(countryCode)}
-              className="rounded-l-none"
+              className="h-full border-0 shadow-none focus-visible:ring-0 aria-invalid:ring-0"
               {...form.register("phoneNumber")}
             />
           </div>
         )}
       </FormField>
-      <PendingButton type="submit" size="lg" className="mt-4 w-full" pending={mutation.isPending} pendingLabel="Saving…">
-        Continue
-      </PendingButton>
+      <div className="mt-auto pt-10">
+        <PendingButton type="submit" size="lg" className="w-full" pending={mutation.isPending} pendingLabel="Saving…">
+          Continue
+        </PendingButton>
+      </div>
     </form>
   );
 }
 
-/** Step 1: country and mobile number. */
-export function ProfileStep({ profile }: { profile: KycStatusResponse["steps"]["profile"] }) {
+/** Step 1: country and mobile number. Also shown again, filled in, when the user goes back to correct it. */
+export function ProfileStep({ profile, onSaved }: ProfileStepProps) {
   const countries = useCountries();
   return (
-    <StepFrame title="Profile Basics" description="Select your operating region and default currency for salary processing.">
-      <QueryState
-        query={countries}
-        loading={
-          <div className="flex flex-col gap-6">
-            <Skeleton className="h-[4.75rem] w-full" />
-            <Skeleton className="h-[4.75rem] w-full" />
-            <Skeleton className="mt-4 h-14 w-full rounded-xl" />
-          </div>
-        }
-        errorMessage="We could not load the list of countries."
-      >
-        {(data) => <ProfileForm countries={data} profile={profile} />}
-      </QueryState>
-    </StepFrame>
+    <QueryState
+      query={countries}
+      loading={
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-[5.25rem] w-full" />
+          <Skeleton className="h-[5.25rem] w-full" />
+        </div>
+      }
+      errorMessage="We could not load the list of countries."
+    >
+      {(data) => <ProfileForm countries={data} profile={profile} onSaved={onSaved} />}
+    </QueryState>
   );
 }

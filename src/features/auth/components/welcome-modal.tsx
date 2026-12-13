@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { QueryState } from "@/components/ui/query-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatusBurst } from "@/components/ui/status-burst";
 import { useCurrentSession } from "../hooks";
 import { AuthModal, AuthModalActions, AuthModalBody } from "./auth-modal";
 
@@ -15,12 +16,9 @@ const STEPS = [
 
 function WelcomeIcon() {
   return (
-    <div aria-hidden="true" className="relative -mt-7 flex h-72 w-full items-center justify-center">
-      <div className="absolute size-75 bg-burst" />
-      <div className="relative flex size-36 items-center justify-center rounded-full bg-linear-to-b from-black to-blue-500">
-        <CheckIcon className="size-18 text-white" strokeWidth={3.5} />
-      </div>
-    </div>
+    <StatusBurst className="-mt-7">
+      <CheckIcon strokeWidth={3.5} />
+    </StatusBurst>
   );
 }
 

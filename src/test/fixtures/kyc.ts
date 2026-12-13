@@ -49,3 +49,8 @@ export function onboarding(overrides: { kycCompleted?: boolean; salaryDateSet?: 
     progress: { ...apiOnboarding.progress, kycCompleted: overrides.kycCompleted ?? false },
   };
 }
+
+/** GET /kyc/countries, trimmed to Nigeria. */
+export const apiCountries = [
+  { code: "NG", name: "Nigeria", dialCode: "+234", currency: "NGN", region: "nigeria", methods: ["bvn", "nin"] },
+];
