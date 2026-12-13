@@ -11,6 +11,8 @@ const APP_PATHS = [
   "/notifications",
   "/settings",
   "/onboarding",
+  // Drawn over the landing page like the auth screens, but it greets the signed-in user.
+  "/welcome",
 ];
 
 /** Pages for signing in or creating an account, which a signed-in user has no reason to see. */

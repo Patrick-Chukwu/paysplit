@@ -16,8 +16,9 @@ import { useAuthFormErrors } from "../hooks";
 import { getPostAuthPath } from "../redirect";
 import { signInFormSchema } from "../schemas";
 import type { SignInFormValues } from "../types";
-import { authLinkClass } from "./auth-links";
+import { AuthModalActions, AuthModalBody } from "./auth-modal";
 
+/** Email and password, with "Remember for 30 days" sent to the API as rememberMe. */
 export function SignInForm() {
   const router = useRouter();
   const next = useSearchParams().get("next");
@@ -42,33 +43,40 @@ export function SignInForm() {
   });
 
   return (
-    <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
-      {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
-      <FormField id="sign-in-email" label="Email" error={errors.email?.message}>
-        {(controlProps) => (
-          <Input {...controlProps} type="email" autoComplete="email" placeholder="Enter your email" {...form.register("email")} />
-        )}
-      </FormField>
-      <FormField id="sign-in-password" label="Password" error={errors.password?.message}>
-        {(controlProps) => <PasswordInput {...controlProps} autoComplete="current-password" {...form.register("password")} />}
-      </FormField>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <label htmlFor="sign-in-remember" className="flex min-h-6 items-center gap-2 text-sm text-foreground">
-          <input
-            id="sign-in-remember"
-            type="checkbox"
-            className="size-4 rounded border-input accent-primary"
-            {...form.register("rememberMe")}
-          />
-          Remember me for 30 days
-        </label>
-        <Link href="/forgot-password" className={`${authLinkClass} text-sm`}>
-          Forgot password
-        </Link>
-      </div>
-      <PendingButton type="submit" size="lg" className="mt-3 w-full" pending={mutation.isPending} pendingLabel="Logging in…">
-        Login
-      </PendingButton>
+    <form noValidate onSubmit={onSubmit}>
+      <AuthModalBody>
+        {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
+        <FormField id="sign-in-email" label="Email" error={errors.email?.message}>
+          {(controlProps) => (
+            <Input {...controlProps} type="email" autoComplete="email" placeholder="Enter your email" {...form.register("email")} />
+          )}
+        </FormField>
+        <FormField id="sign-in-password" label="Password" error={errors.password?.message}>
+          {(controlProps) => <PasswordInput {...controlProps} autoComplete="current-password" placeholder="Enter your password" {...form.register("password")} />}
+        </FormField>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label htmlFor="sign-in-remember" className="flex min-h-6 items-center gap-2 text-sm font-medium text-label">
+            <input
+              id="sign-in-remember"
+              type="checkbox"
+              className="size-4 rounded border-input accent-primary"
+              {...form.register("rememberMe")}
+            />
+            Remember for 30 days
+          </label>
+          <Link
+            href="/forgot-password"
+            className="flex min-h-6 items-center rounded-sm text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            Forgot password
+          </Link>
+        </div>
+      </AuthModalBody>
+      <AuthModalActions>
+        <PendingButton type="submit" size="lg" className="w-full" pending={mutation.isPending} pendingLabel="Signing in…">
+          Confirm
+        </PendingButton>
+      </AuthModalActions>
     </form>
   );
 }

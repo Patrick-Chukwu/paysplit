@@ -3,6 +3,13 @@
 @import "shadcn/tailwind.css";
 
 /*
+ * The app is light only. shadcn components carry dark: styles, which by
+ * default follow the OS setting and would grey out inputs for anyone in dark
+ * mode, so they apply only under a .dark class that is never set.
+ */
+@custom-variant dark (&:is(.dark *));
+
+/*
  * Palette from design/Colors.png. Tailwind's default colours are removed so
  * that every colour in the app comes from the design system.
  */
@@ -43,8 +50,11 @@
 
   /*
    * Text and outline greys the frames use outside the Colors sheet: labels,
-   * secondary text, placeholders and desktop input borders.
+   * secondary text, placeholders, desktop input borders, modal dividers and
+   * tag backgrounds.
    */
+  --color-slate-100: #f0f1f5;
+  --color-slate-200: #e4e7ec;
   --color-slate-300: #d0d5dd;
   --color-slate-500: #667085;
   --color-slate-600: #475467;
@@ -88,6 +98,19 @@
 
   /* Desktop frames are 1440 wide with no narrower content column. */
   --container-page: 90rem;
+
+  /* The auth modals from design/Authentication.png: 540 wide, and 800 for the welcome step. */
+  --container-auth-modal: 33.75rem;
+  --container-auth-modal-wide: 50rem;
+}
+
+/*
+ * The burst of rays behind the welcome modal's check mark: twelve light rays
+ * that fade out towards the edge.
+ */
+@utility bg-burst {
+  background-image: repeating-conic-gradient(var(--color-gray-100) 0deg 12deg, transparent 12deg 30deg);
+  mask-image: radial-gradient(closest-side, black 35%, transparent);
 }
 
 /* Form controls are 50px tall in the mobile frames and 60px in the desktop frames. */
