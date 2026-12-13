@@ -58,7 +58,7 @@ function ProfileForm({ countries, profile, onSaved }: ProfileStepProps & { count
             name="countryCode"
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange} name={field.name}>
-                <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-control data-[size=default]:h-control w-full rounded-control bg-card px-4 text-base shadow-xs">
+                <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} size="control" className="w-full rounded-control bg-card px-4 text-base shadow-xs">
                   <SelectValue placeholder="Choose your country" />
                 </SelectTrigger>
                 <SelectContent>

@@ -9,11 +9,8 @@ import { VERIFICATION_COPY } from "../verification";
 
 export type VerificationResult = "approved" | "pending_review";
 
-/*
- * There is no setup checklist page yet; the checklist is a modal on the
- * dashboard, so "Continue to Setup Checklist" goes there.
- */
-const SETUP_CHECKLIST_PATH = "/dashboard";
+/** The setup checklist is a modal on the dashboard, opened by this query. */
+const SETUP_CHECKLIST_PATH = "/dashboard?setup=1";
 
 type VerificationResultDialogProps = {
   result: VerificationResult | null;

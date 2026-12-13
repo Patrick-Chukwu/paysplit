@@ -10,7 +10,7 @@ import {
   apiWallet,
   cashFlow,
 } from "@/test/fixtures/dashboard";
-import { kycStatus } from "@/test/fixtures/kyc";
+import { kycStatus, onboarding } from "@/test/fixtures/kyc";
 import { DashboardView } from "./dashboard-view";
 
 vi.mock("next/navigation", () => ({
@@ -27,6 +27,7 @@ const server = setupServer(
   http.get(`${PROXY}/split-rules/summary`, () => HttpResponse.json(apiSplitRulesSummary)),
   http.get(`${PROXY}/wallets`, () => HttpResponse.json([apiWallet])),
   http.get(`${PROXY}/kyc/status`, () => HttpResponse.json(kycStatus())),
+  http.get(`${PROXY}/setup/progress`, () => HttpResponse.json({ onboarding: onboarding() })),
 );
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));

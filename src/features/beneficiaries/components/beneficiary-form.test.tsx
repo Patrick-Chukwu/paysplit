@@ -43,7 +43,7 @@ function renderForm() {
 }
 
 async function chooseBank(user: ReturnType<typeof userEvent.setup>, search: string, name: string) {
-  const bank = await screen.findByRole("combobox", { name: "Bank name" });
+  const bank = await screen.findByRole("combobox", { name: /^Bank Name/ });
   await user.type(bank, search);
   await user.click(screen.getByRole("option", { name }));
 }
@@ -51,7 +51,7 @@ async function chooseBank(user: ReturnType<typeof userEvent.setup>, search: stri
 describe("BeneficiaryForm account lookup", () => {
   it("filters the banks as the user types and picks one with the keyboard", async () => {
     const { user } = renderForm();
-    const bank = await screen.findByRole("combobox", { name: "Bank name" });
+    const bank = await screen.findByRole("combobox", { name: /^Bank Name/ });
     await user.type(bank, "zen");
     expect(screen.getAllByRole("option")).toHaveLength(1);
     expect(screen.getByText("1 match")).toBeInTheDocument();
@@ -63,7 +63,7 @@ describe("BeneficiaryForm account lookup", () => {
   it("looks the account up only once all 10 digits are in, then shows the name", async () => {
     const { user } = renderForm();
     await chooseBank(user, "zen", "ZENITH BANK");
-    const accountNumber = screen.getByLabelText("Account number (10 digits)");
+    const accountNumber = screen.getByLabelText("Account Number (10 Digits)");
 
     await user.type(accountNumber, "102928475");
     expect(resolveCalls).toHaveLength(0);
@@ -91,7 +91,7 @@ describe("BeneficiaryForm account lookup", () => {
     );
     const { user } = renderForm();
     await chooseBank(user, "acc", "ACCESS BANK");
-    await user.type(screen.getByLabelText("Account number (10 digits)"), "0000000000");
+    await user.type(screen.getByLabelText("Account Number (10 Digits)"), "0000000000");
 
     expect(await screen.findByText(/could not find this account/)).toBeInTheDocument();
     expect(screen.queryByText(/raw provider message/)).not.toBeInTheDocument();
@@ -108,9 +108,9 @@ describe("BeneficiaryForm account lookup", () => {
     );
     const { user, onSaved } = renderForm();
     await chooseBank(user, "zen", "ZENITH BANK");
-    await user.type(screen.getByLabelText("Account number (10 digits)"), "1029284756");
+    await user.type(screen.getByLabelText("Account Number (10 Digits)"), "1029284756");
     await screen.findByText("FUNKE ADEBAYO");
-    await user.click(screen.getByRole("combobox", { name: "Category" }));
+    await user.click(screen.getByRole("combobox", { name: "Select Category" }));
     await user.click(await screen.findByRole("option", { name: "Food & Drinks" }));
     await user.click(screen.getByRole("button", { name: "Save and create split rule" }));
 
@@ -128,10 +128,10 @@ describe("BeneficiaryForm account lookup", () => {
     );
     const { user } = renderForm();
     await chooseBank(user, "zen", "ZENITH BANK");
-    const accountNumber = screen.getByLabelText("Account number (10 digits)");
+    const accountNumber = screen.getByLabelText("Account Number (10 Digits)");
     await user.type(accountNumber, "1029284756");
     await screen.findByText("FUNKE ADEBAYO");
-    await user.click(screen.getByRole("combobox", { name: "Category" }));
+    await user.click(screen.getByRole("combobox", { name: "Select Category" }));
     await user.click(await screen.findByRole("option", { name: "Food & Drinks" }));
     await user.click(screen.getByRole("button", { name: "Save beneficiary" }));
 
@@ -143,7 +143,7 @@ describe("BeneficiaryForm account lookup", () => {
 describe("BeneficiaryForm accessibility", () => {
   it("has no axe violations once the bank list has loaded", async () => {
     renderForm();
-    await screen.findByRole("combobox", { name: "Bank name" });
+    await screen.findByRole("combobox", { name: /^Bank Name/ });
     await expectNoAxeViolations(document.body);
   });
 });

@@ -9,10 +9,11 @@ import { StatusBurst } from "@/components/ui/status-burst";
 import { useCurrentSession } from "../hooks";
 import { AuthModal, AuthModalActions, AuthModalBody } from "./auth-modal";
 
-const STEPS = [
+const STEPS: readonly { label: string; title: string; detail: string; href?: string }[] = [
   { label: "Step 1", title: "Profile & Identity Verification", detail: "Biometric liveness" },
-  { label: "Step 2", title: "Setup Checklist", detail: "Income, vaults & rules" },
-] as const;
+  // Opens the setup checklist on the dashboard.
+  { label: "Step 2", title: "Setup Checklist", detail: "Income, vaults & rules", href: "/dashboard?setup=1" },
+];
 
 function WelcomeIcon() {
   return (
@@ -71,12 +72,24 @@ export function WelcomeModal() {
                 </p>
                 <ol className="mt-3 grid gap-4 sm:grid-cols-2">
                   {STEPS.map((step) => (
-                    <li key={step.label} className="flex flex-col items-start gap-1 rounded-2xl border border-border p-6">
+                    <li key={step.label} className="relative flex flex-col items-start gap-1 rounded-2xl border border-border p-6">
                       <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">
                         <StarIcon aria-hidden="true" className="size-3.5 fill-current" />
                         {step.label}
                       </span>
-                      <h2 className="text-lg font-semibold text-foreground">{step.title}</h2>
+                      <h2 className="text-lg font-semibold text-foreground">
+                        {step.href ? (
+                          // The whole card is clickable through the link's stretched hit area.
+                          <Link
+                            href={step.href}
+                            className="rounded-sm outline-none after:absolute after:inset-0 after:rounded-2xl hover:underline focus-visible:ring-3 focus-visible:ring-ring"
+                          >
+                            {step.title}
+                          </Link>
+                        ) : (
+                          step.title
+                        )}
+                      </h2>
                       <p className="text-sm text-muted-foreground">{step.detail}</p>
                     </li>
                   ))}

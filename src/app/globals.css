@@ -65,6 +65,8 @@
   /* Not in the design palette: Red 500 is 3.6:1 on white, so error text uses this darker step (5.3:1). */
   --color-red-600: #d0262a;
   --color-green-500: #34c759;
+  /* Not in the design palette: the resolved account name is green text, and Green 500 is 2.2:1 on white (this is 5.4:1). */
+  --color-green-700: #1e7b34;
   --color-orange-500: #ff9538;
 }
 

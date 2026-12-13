@@ -6,7 +6,7 @@ import { setupServer } from "msw/node";
 import type { ReactNode } from "react";
 import { afterAll, afterEach, beforeAll, describe, it } from "vitest";
 import { userSchema } from "@/features/auth/schemas";
-import { IncomeForm } from "@/features/kyc/components/income-form";
+import { IncomeForm } from "@/features/setup/components/income-form";
 import { expectNoAxeViolations } from "@/test/axe";
 import { apiIncome } from "@/test/fixtures/dashboard";
 import { apiNotificationPreferences, apiProfile } from "@/test/fixtures/profile";

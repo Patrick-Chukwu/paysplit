@@ -24,7 +24,7 @@ import { beneficiaryFormSchema, type Bank, type BeneficiaryFormValues } from "..
 export type BeneficiaryFormIntent = "save" | "save-and-rule";
 
 type BeneficiaryFormProps = {
-  onSaved: (beneficiary: { id: string; accountName: string }, intent: BeneficiaryFormIntent) => void;
+  onSaved: (beneficiary: SavedBeneficiary, intent: BeneficiaryFormIntent) => void;
 };
 
 const STATUS_ID = "beneficiary-account-status";
@@ -43,8 +43,8 @@ function AccountLookupStatus({ lookup }: { lookup: ReturnType<typeof useResolved
     content = <span className="text-destructive">{resolveErrorMessage(lookup.error)}</span>;
   } else if (lookup.data) {
     content = (
-      <span className="flex items-center gap-2 font-medium text-foreground">
-        <CircleCheckIcon aria-hidden="true" className="size-4 text-success" />
+      <span className="flex items-center gap-2 font-medium text-green-700">
+        <CircleCheckIcon aria-hidden="true" className="size-4" />
         <span>
           <span className="sr-only">Account name: </span>
           {lookup.data.accountName}
@@ -60,43 +60,69 @@ function AccountLookupStatus({ lookup }: { lookup: ReturnType<typeof useResolved
   );
 }
 
-function Fields({ banks, categories, onSaved }: BeneficiaryFormProps & { banks: Bank[]; categories: Category[] }) {
+export type SavedBeneficiary = { id: string; accountName: string };
+
+/**
+ * The add-beneficiary form state: validation, the live account-name lookup
+ * and the create request. `submit` only saves once the looked-up name is on
+ * screen for the user to check.
+ */
+export function useBeneficiaryForm() {
   const form = useForm<BeneficiaryFormValues>({
     resolver: zodResolver(beneficiaryFormSchema),
     defaultValues: { bankCode: "", accountNumber: "", categoryId: "", narration: "" },
   });
-  const { formError, alertRef, showError, clearFormError } = useFormErrors(form, toBeneficiaryFormError);
+  const errors = useFormErrors(form, toBeneficiaryFormError);
   const mutation = useMutation({ mutationFn: createBeneficiary });
   const bankCode = useWatch({ control: form.control, name: "bankCode" });
   const accountNumber = useWatch({ control: form.control, name: "accountNumber" }).trim();
   const lookup = useResolvedAccount(bankCode, accountNumber);
-  const bankOptions = useMemo(() => banks.map((bank) => ({ value: bank.code, label: bank.name })), [banks]);
-  const { errors } = form.formState;
   // Saving is only offered once the account name is on screen for the user to check.
   const confirmed = lookup.isSuccess && lookup.data.accountNumber === accountNumber;
 
-  const submit = form.handleSubmit(async (values, event?: BaseSyntheticEvent) => {
-    clearFormError();
-    if (!confirmed) {
-      form.setError("accountNumber", { type: "lookup", message: "Wait for the account name to appear, then check it before saving." }, { shouldFocus: true });
-      return;
-    }
-    const submitter = (event?.nativeEvent as SubmitEvent | undefined)?.submitter;
-    const intent: BeneficiaryFormIntent = submitter?.getAttribute("value") === "save-and-rule" ? "save-and-rule" : "save";
-    try {
-      const created = await mutation.mutateAsync(values);
-      onSaved({ id: created.id, accountName: lookup.data.accountName }, intent);
-    } catch (error) {
-      showError(error);
-    }
-  });
+  function submit(onSaved: (beneficiary: SavedBeneficiary, event?: BaseSyntheticEvent) => void) {
+    return form.handleSubmit(async (values, event?: BaseSyntheticEvent) => {
+      errors.clearFormError();
+      if (!confirmed) {
+        form.setError("accountNumber", { type: "lookup", message: "Wait for the account name to appear, then check it before saving." }, { shouldFocus: true });
+        return;
+      }
+      try {
+        const created = await mutation.mutateAsync(values);
+        onSaved({ id: created.id, accountName: lookup.data.accountName }, event);
+      } catch (error) {
+        errors.showError(error);
+      }
+    });
+  }
 
+  return { form, lookup, confirmed, pending: mutation.isPending, submit, ...errors };
+}
+
+type BeneficiaryFormState = ReturnType<typeof useBeneficiaryForm>;
+
+/**
+ * Bank, account number with its looked-up name, category and note: the fields
+ * shared by the beneficiaries page and the setup checklist.
+ */
+export function BeneficiaryFields({
+  state,
+  banks,
+  categories,
+}: {
+  state: BeneficiaryFormState;
+  banks: readonly Bank[];
+  categories: readonly Category[];
+}) {
+  const { form, lookup, formError, alertRef } = state;
+  const bankOptions = useMemo(() => banks.map((bank) => ({ value: bank.code, label: bank.name })), [banks]);
+  const { errors } = form.formState;
   const accountDescribedBy = (base?: string) => [base, STATUS_ID].filter(Boolean).join(" ");
 
   return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-5">
+    <>
       {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
-      <FormField id="beneficiary-bank" label="Bank name" error={errors.bankCode?.message}>
+      <FormField id="beneficiary-bank" label={<>Bank Name <span aria-hidden="true">*</span></>} error={errors.bankCode?.message}>
         {(controlProps) => (
           <Controller
             control={form.control}
@@ -109,7 +135,7 @@ function Fields({ banks, categories, onSaved }: BeneficiaryFormProps & { banks: 
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
-                placeholder="Search for a bank, e.g. Access"
+                placeholder="e.g Access bank"
               />
             )}
           />
@@ -117,7 +143,7 @@ function Fields({ banks, categories, onSaved }: BeneficiaryFormProps & { banks: 
       </FormField>
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <FormField id="beneficiary-account-number" label="Account number (10 digits)" error={errors.accountNumber?.message}>
+          <FormField id="beneficiary-account-number" label="Account Number (10 Digits)" error={errors.accountNumber?.message}>
             {(controlProps) => (
               <Input
                 {...controlProps}
@@ -125,21 +151,21 @@ function Fields({ banks, categories, onSaved }: BeneficiaryFormProps & { banks: 
                 inputMode="numeric"
                 autoComplete="off"
                 maxLength={10}
-                placeholder="e.g. 0123456789"
+                placeholder="e.g 1234567898"
                 {...form.register("accountNumber")}
               />
             )}
           </FormField>
           <AccountLookupStatus lookup={lookup} />
         </div>
-        <FormField id="beneficiary-category" label="Category" error={errors.categoryId?.message}>
+        <FormField id="beneficiary-category" label="Select Category" error={errors.categoryId?.message}>
           {(controlProps) => (
             <Controller
               control={form.control}
               name="categoryId"
               render={({ field }) => (
                 <Select value={field.value} onValueChange={field.onChange} name={field.name}>
-                  <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-control data-[size=default]:h-control w-full rounded-control bg-card px-4 text-base shadow-xs">
+                  <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} size="control" className="w-full rounded-control bg-card px-4 text-base shadow-xs">
                     <SelectValue placeholder="Choose a category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -155,14 +181,28 @@ function Fields({ banks, categories, onSaved }: BeneficiaryFormProps & { banks: 
           )}
         </FormField>
       </div>
-      <FormField id="beneficiary-narration" label="Payment narration or reference note (optional)" error={errors.narration?.message}>
-        {(controlProps) => <Input {...controlProps} maxLength={100} placeholder="e.g. Payment for rent" {...form.register("narration")} />}
+      <FormField id="beneficiary-narration" label="Payment Narration / Reference Note (optional)" error={errors.narration?.message}>
+        {(controlProps) => <Input {...controlProps} maxLength={100} placeholder="e.g. payment for rent" {...form.register("narration")} />}
       </FormField>
+    </>
+  );
+}
+
+function Fields({ banks, categories, onSaved }: BeneficiaryFormProps & { banks: Bank[]; categories: Category[] }) {
+  const state = useBeneficiaryForm();
+  const submit = state.submit((beneficiary, event) => {
+    const submitter = (event?.nativeEvent as SubmitEvent | undefined)?.submitter;
+    onSaved(beneficiary, submitter?.getAttribute("value") === "save-and-rule" ? "save-and-rule" : "save");
+  });
+
+  return (
+    <form noValidate onSubmit={submit} className="flex flex-col gap-5">
+      <BeneficiaryFields state={state} banks={banks} categories={categories} />
       <div className="mt-2 grid gap-3 sm:grid-cols-2">
-        <PendingButton type="submit" value="save" variant="outline" size="lg" pending={mutation.isPending} pendingLabel="Saving…" disabled={!confirmed}>
+        <PendingButton type="submit" value="save" variant="outline" size="lg" pending={state.pending} pendingLabel="Saving…" disabled={!state.confirmed}>
           Save beneficiary
         </PendingButton>
-        <PendingButton type="submit" value="save-and-rule" size="lg" pending={mutation.isPending} pendingLabel="Saving…" disabled={!confirmed}>
+        <PendingButton type="submit" value="save-and-rule" size="lg" pending={state.pending} pendingLabel="Saving…" disabled={!state.confirmed}>
           Save and create split rule
         </PendingButton>
       </div>
