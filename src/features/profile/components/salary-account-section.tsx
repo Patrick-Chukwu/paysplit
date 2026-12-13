@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { CopyButton } from "@/components/ui/copy-button";
 import { QueryState } from "@/components/ui/query-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { IncomeForm } from "@/features/kyc/components/income-form";
+import { IncomeForm } from "@/features/setup/components/income-form";
 import { SalaryAccountStatus } from "@/features/salary-account/components/salary-account-status";
 import { salaryAccountState, type SalaryAccount } from "@/features/salary-account/schemas";
 import { useProfile, useRefreshProfile } from "../hooks";

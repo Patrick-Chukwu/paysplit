@@ -2,8 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
-import type { BaseSyntheticEvent } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import type { BaseSyntheticEvent, ReactNode } from "react";
+import { Controller, useForm, useWatch, type UseFormReturn } from "react-hook-form";
 import { FormAlert } from "@/components/ui/form-alert";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -36,6 +36,96 @@ function koboToNairaText(kobo: number): string {
   return remainder === 0 ? String(naira) : `${naira}.${String(remainder).padStart(2, "0")}`;
 }
 
+/** The form's starting values: the wallet being edited, or empty with the first accent colour. */
+export function walletFormDefaults(wallet: Wallet | undefined, colours: readonly AccentColor[]): WalletFormInput {
+  return {
+    name: wallet?.name ?? "",
+    categoryId: wallet?.category.id ?? "",
+    accentColor: wallet?.accentColor ?? colours[0]?.key ?? "",
+    noTarget: wallet ? wallet.targetAmount === null : false,
+    targetAmount: wallet?.targetAmount ? koboToNairaText(wallet.targetAmount) : "",
+  };
+}
+
+const selectTriggerClass = "w-full rounded-control bg-card px-4 text-base shadow-xs";
+
+/**
+ * Name, category and budget target: the fields shared by the wallet page's
+ * form and the setup checklist. Ticking "No Targeted Amount" clears the
+ * target and disables it.
+ */
+export function WalletBasicsFields({
+  form,
+  categories,
+  accentColor,
+}: {
+  form: UseFormReturn<WalletFormInput, unknown, WalletFormOutput>;
+  categories: readonly Category[];
+  /** Placed beside the target on wide screens, as the setup checklist frame does; the wallet page shows its colours below instead. */
+  accentColor?: ReactNode;
+}) {
+  const noTarget = useWatch({ control: form.control, name: "noTarget" });
+  const { errors } = form.formState;
+  const noTargetField = form.register("noTarget");
+  return (
+    <>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <FormField id="wallet-name" label={<>Wallet Name <span aria-hidden="true">*</span></>} error={errors.name?.message}>
+          {(controlProps) => <Input {...controlProps} placeholder="e.g Children school fees" maxLength={60} {...form.register("name")} />}
+        </FormField>
+        <FormField id="wallet-category" label="Select Category" error={errors.categoryId?.message}>
+          {(controlProps) => (
+            <Controller
+              control={form.control}
+              name="categoryId"
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange} name={field.name}>
+                  <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} size="control" className={selectTriggerClass}>
+                    <SelectValue placeholder="Choose a category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((category) => (
+                      <SelectItem key={category.id} value={category.id}>
+                        {category.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          )}
+        </FormField>
+      </div>
+      <div className={accentColor ? "grid items-start gap-5 sm:grid-cols-2" : "contents"}>
+        <div className="flex flex-col gap-2">
+          <FormField id="wallet-target" label="Budget Target Amount (₦)" error={errors.targetAmount?.message}>
+            {(controlProps) => (
+              <MoneyInput {...controlProps} placeholder="e.g 1,500,000" disabled={noTarget} {...form.register("targetAmount")} />
+            )}
+          </FormField>
+          <label htmlFor="wallet-no-target" className="flex min-h-6 items-center gap-2 text-sm font-medium text-label">
+            <input
+              id="wallet-no-target"
+              type="checkbox"
+              className="size-4 accent-primary"
+              {...noTargetField}
+              onChange={(event) => {
+                void noTargetField.onChange(event);
+                if (event.target.checked) {
+                  form.setValue("targetAmount", "");
+                  form.clearErrors("targetAmount");
+                }
+              }}
+            />
+            No Targeted Amount
+          </label>
+        </div>
+        {accentColor}
+      </div>
+    </>
+  );
+}
+
 function Fields({
   categories,
   colours,
@@ -45,18 +135,11 @@ function Fields({
 }: WalletFormProps & { categories: Category[]; colours: AccentColor[] }) {
   const form = useForm<WalletFormInput, unknown, WalletFormOutput>({
     resolver: zodResolver(walletFormSchema),
-    defaultValues: {
-      name: wallet?.name ?? "",
-      categoryId: wallet?.category.id ?? "",
-      accentColor: wallet?.accentColor ?? colours[0]?.key ?? "",
-      noTarget: wallet ? wallet.targetAmount === null : false,
-      targetAmount: wallet?.targetAmount ? koboToNairaText(wallet.targetAmount) : "",
-    },
+    defaultValues: walletFormDefaults(wallet, colours),
   });
   const toMessage = (error: unknown) => toWalletFormError(error, "save");
   const { formError, alertRef, showError, clearFormError } = useFormErrors(form, toMessage);
   const mutation = useMutation({ mutationFn: onSubmit });
-  const noTarget = useWatch({ control: form.control, name: "noTarget" });
   const { errors } = form.formState;
 
   const submit = form.handleSubmit(async (values, event?: BaseSyntheticEvent) => {
@@ -73,45 +156,7 @@ function Fields({
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-5">
       {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
-      <div className="grid gap-5 sm:grid-cols-2">
-        <FormField id="wallet-name" label={<>Wallet Name <span aria-hidden="true">*</span></>} error={errors.name?.message}>
-          {(controlProps) => <Input {...controlProps} placeholder="e.g Children school fees" maxLength={60} {...form.register("name")} />}
-        </FormField>
-        <FormField id="wallet-category" label="Select Category" error={errors.categoryId?.message}>
-          {(controlProps) => (
-            <Controller
-              control={form.control}
-              name="categoryId"
-              render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange} name={field.name}>
-                  <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-control data-[size=default]:h-control w-full rounded-control bg-card px-4 text-base shadow-xs">
-                    <SelectValue placeholder="Choose a category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category.id} value={category.id}>
-                        {category.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          )}
-        </FormField>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <FormField id="wallet-target" label="Budget Target Amount (₦)" error={errors.targetAmount?.message}>
-          {(controlProps) => (
-            <MoneyInput {...controlProps} placeholder="1,500,000" disabled={noTarget} {...form.register("targetAmount")} />
-          )}
-        </FormField>
-        <label htmlFor="wallet-no-target" className="flex min-h-6 items-center gap-2 text-sm text-foreground">
-          <input id="wallet-no-target" type="checkbox" className="size-4 accent-primary" {...form.register("noTarget")} />
-          No Targeted Amount
-        </label>
-      </div>
+      <WalletBasicsFields form={form} categories={categories} />
 
       <fieldset className="flex flex-col gap-3" aria-describedby={errors.accentColor ? "wallet-accent-error" : undefined}>
         <legend className="mb-3 text-sm font-medium text-label">Accent Color</legend>

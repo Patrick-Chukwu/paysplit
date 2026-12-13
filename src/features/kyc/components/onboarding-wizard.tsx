@@ -40,11 +40,11 @@ function WizardSkeleton() {
   );
 }
 
-function DashboardButton({ label = "Go to Dashboard" }: { label?: string }) {
+function DashboardButton({ label = "Go to Dashboard", href = "/dashboard" }: { label?: string; href?: string }) {
   return (
     <div className="mt-auto pt-10">
       <Button asChild size="lg" className="w-full">
-        <Link href="/dashboard">{label}</Link>
+        <Link href={href}>{label}</Link>
       </Button>
     </div>
   );
@@ -101,7 +101,7 @@ function Wizard({ kyc, progress }: { kyc: KycStatusResponse; progress: SetupProg
           <CircleCheckIcon aria-hidden="true" className="size-6 shrink-0 text-green-500" />
           All three steps are complete.
         </p>
-        <DashboardButton label="Continue to Setup Checklist" />
+        <DashboardButton label="Continue to Setup Checklist" href="/dashboard?setup=1" />
       </>
     );
   }

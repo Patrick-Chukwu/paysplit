@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { MoneyInput } from "@/components/ui/money-input";
 import { PendingButton } from "@/components/ui/pending-button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatKobo } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -48,7 +49,7 @@ type SplitRuleFormProps = {
   onSaved: (status: RuleStatus) => void;
 };
 
-function defaultValues({ editing, initialDestination, rules }: SplitRuleFormProps): SplitRuleFormValues {
+function defaultValues({ editing, initialDestination, rules }: Pick<SplitRuleFormProps, "editing" | "initialDestination" | "rules">): SplitRuleFormValues {
   if (editing) {
     return {
       name: editing.name,
@@ -160,74 +161,96 @@ function Review({
   );
 }
 
-/**
- * The create and edit form for a split rule, with a live "after this rule"
- * amount and a review step before anything is saved. The rule can be
- * activated or saved as paused from the review.
- */
-export function SplitRuleForm(props: SplitRuleFormProps) {
-  const { incomeKobo, rules, wallets, beneficiaries, editing, beneficiaryNotice, onSubmit, onSaved } = props;
+type SplitRuleFormSetup = Pick<SplitRuleFormProps, "incomeKobo" | "rules" | "editing" | "initialDestination">;
+
+/** The rule form's state: the schema with the allocation checks, and the existing rule for the chosen destination, if any. */
+export function useSplitRuleForm(setup: SplitRuleFormSetup) {
+  const { incomeKobo, rules, editing } = setup;
   const schema = useMemo(() => splitRuleFormSchema({ incomeKobo, rules, editingId: editing?.id }), [incomeKobo, rules, editing?.id]);
-  const form = useForm<SplitRuleFormValues, unknown, ValidatedSplitRule>({ resolver: zodResolver(schema), defaultValues: defaultValues(props) });
-  const { formError, alertRef, showError, clearFormError } = useFormErrors(form, toSplitRuleFormError);
-  const [review, setReview] = useState<ValidatedSplitRule | null>(null);
-  const [pendingStatus, setPendingStatus] = useState<RuleStatus | null>(null);
-  const mutation = useMutation({ mutationFn: onSubmit });
-  const destinationType = useWatch({ control: form.control, name: "destinationType" });
+  const form = useForm<SplitRuleFormValues, unknown, ValidatedSplitRule>({ resolver: zodResolver(schema), defaultValues: defaultValues(setup) });
+  const errors = useFormErrors(form, toSplitRuleFormError);
   const destinationId = useWatch({ control: form.control, name: "destinationId" });
+  const existing = destinationId ? ruleForDestination(rules, destinationId, editing?.id) : undefined;
+  return { form, existing, ...errors };
+}
+
+type SplitRuleFormState = ReturnType<typeof useSplitRuleForm>;
+
+const PRIORITIES = Array.from({ length: 100 }, (_, index) => String(index + 1));
+const selectTriggerClass = "w-full rounded-control bg-card px-4 text-base shadow-xs";
+
+type SplitRuleFieldsProps = Pick<SplitRuleFormProps, "incomeKobo" | "rules" | "wallets" | "beneficiaries" | "beneficiaryNotice"> & {
+  state: SplitRuleFormState;
+  editingId?: string;
+  /** The rules page types the priority; the setup checklist picks it from a list, as its frame does. */
+  priorityControl?: "input" | "select";
+};
+
+/**
+ * Name, priority, destination and allocation, with the live "after this
+ * rule" amount: the fields shared by the split rule page and the setup
+ * checklist. Both check over-allocation with allocation.ts.
+ */
+export function SplitRuleFields({
+  state,
+  incomeKobo,
+  rules,
+  wallets,
+  beneficiaries,
+  beneficiaryNotice,
+  editingId,
+  priorityControl = "input",
+}: SplitRuleFieldsProps) {
+  const { form, existing, formError, alertRef } = state;
+  const destinationType = useWatch({ control: form.control, name: "destinationType" });
   const method = useWatch({ control: form.control, name: "method" });
   const options = destinationType === "wallet" ? wallets : beneficiaries;
-  const existing = destinationId ? ruleForDestination(rules, destinationId, editing?.id) : undefined;
   const { errors } = form.formState;
 
-  async function save(status: RuleStatus) {
-    if (!review) return;
-    clearFormError();
-    setPendingStatus(status);
-    try {
-      await mutation.mutateAsync(toPayload(review, status));
-      onSaved(status);
-    } catch (error) {
-      setReview(null);
-      showError(error);
-    } finally {
-      setPendingStatus(null);
-    }
-  }
-
-  if (review) {
-    const destination = [...wallets, ...beneficiaries].find((option) => option.id === review.destinationId);
-    return (
-      <Review
-        rule={review}
-        destinationName={destination?.name ?? "Selected destination"}
-        incomeKobo={incomeKobo}
-        pending={pendingStatus}
-        onBack={() => setReview(null)}
-        onSave={save}
-      />
-    );
-  }
-
   return (
-    <form noValidate onSubmit={form.handleSubmit(setReview)} className="flex flex-col gap-5">
+    <>
       {formError ? <FormAlert ref={alertRef}>{formError}</FormAlert> : null}
-      <div className="grid gap-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid gap-5 sm:grid-cols-2">
         <FormField id="rule-name" label={<>Rule Name <span aria-hidden="true">*</span></>} error={errors.name?.message}>
           {(controlProps) => <Input {...controlProps} maxLength={80} placeholder="e.g Emergency Buffer" {...form.register("name")} />}
         </FormField>
-        <FormField
-          id="rule-priority"
-          label="Priority"
-          error={errors.priority?.message}
-          hint={<p className="text-sm text-muted-foreground">1 to 100. Lower numbers run first.</p>}
-        >
-          {(controlProps) => <Input {...controlProps} inputMode="numeric" maxLength={3} {...form.register("priority")} />}
-        </FormField>
+        {priorityControl === "select" ? (
+          <FormField id="rule-priority" label="Priority" error={errors.priority?.message}>
+            {(controlProps) => (
+              <Controller
+                control={form.control}
+                name="priority"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange} name={field.name}>
+                    <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} size="control" className={selectTriggerClass}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="max-h-72">
+                      {PRIORITIES.map((priority) => (
+                        <SelectItem key={priority} value={priority}>
+                          {priority}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            )}
+          </FormField>
+        ) : (
+          <FormField
+            id="rule-priority"
+            label="Priority"
+            error={errors.priority?.message}
+            hint={<p className="text-sm text-muted-foreground">1 to 100. Lower numbers run first.</p>}
+          >
+            {(controlProps) => <Input {...controlProps} inputMode="numeric" maxLength={3} {...form.register("priority")} />}
+          </FormField>
+        )}
       </div>
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-sm font-medium text-label">
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-medium text-label">
           Destination Type <span aria-hidden="true">*</span>
         </legend>
         <Controller
@@ -251,16 +274,20 @@ export function SplitRuleForm(props: SplitRuleFormProps) {
                 <label
                   key={option.value}
                   htmlFor={`rule-destination-${option.value}`}
-                  className="flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border border-input bg-card px-4 py-3 has-[[data-state=checked]]:border-foreground"
+                  className="flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-card px-3 py-2.5 has-[[data-state=checked]]:border-black"
                 >
-                  <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+                  <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-gray-50">
                     <option.icon className="size-5" />
                   </span>
-                  <span className="flex flex-1 flex-col">
+                  <span className="flex min-w-0 flex-1 flex-col">
                     <span className="text-sm font-medium text-foreground">{option.label}</span>
-                    <span className="text-sm text-muted-foreground">{option.description}</span>
+                    <span className="text-sm text-slate-600">{option.description}</span>
                   </span>
-                  <RadioGroupItem id={`rule-destination-${option.value}`} value={option.value} />
+                  <RadioGroupItem
+                    id={`rule-destination-${option.value}`}
+                    value={option.value}
+                    className="size-6 border-slate-300 data-checked:border-2 data-checked:border-black data-checked:bg-card [&_[data-slot=radio-group-indicator]>span]:size-3 [&_[data-slot=radio-group-indicator]>span]:bg-black"
+                  />
                 </label>
               ))}
             </RadioGroup>
@@ -298,7 +325,7 @@ export function SplitRuleForm(props: SplitRuleFormProps) {
             name="destinationId"
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange} name={field.name} disabled={options.length === 0}>
-                <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} className="h-control data-[size=default]:h-control w-full rounded-control bg-card px-4 text-base shadow-xs">
+                <SelectTrigger {...controlProps} ref={field.ref} onBlur={field.onBlur} size="control" className={selectTriggerClass}>
                   <SelectValue placeholder="Select" />
                 </SelectTrigger>
                 <SelectContent>
@@ -315,36 +342,22 @@ export function SplitRuleForm(props: SplitRuleFormProps) {
         )}
       </FormField>
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-sm font-medium text-label">Allocation Method &amp; Value</legend>
+      <div className="flex flex-col gap-3">
         <Controller
           control={form.control}
           name="method"
           render={({ field }) => (
-            <RadioGroup
+            <SegmentedControl
+              legend="Allocation Method & Value"
+              required
+              options={METHODS}
               value={field.value}
               onValueChange={(value) => {
                 field.onChange(value);
                 form.setValue("value", "");
               }}
-              className="flex w-fit gap-1 rounded-xl bg-muted p-1"
-            >
-              {(
-                [
-                  { value: "fixed", label: "Fixed Amount (₦)" },
-                  { value: "percentage", label: "Percentage (%)" },
-                ] as const
-              ).map((option) => (
-                <label
-                  key={option.value}
-                  htmlFor={`rule-method-${option.value}`}
-                  className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-gray-800 has-[[data-state=checked]]:bg-card has-[[data-state=checked]]:font-semibold has-[[data-state=checked]]:text-foreground"
-                >
-                  <RadioGroupItem id={`rule-method-${option.value}`} value={option.value} />
-                  {option.label}
-                </label>
-              ))}
-            </RadioGroup>
+              ref={field.ref}
+            />
           )}
         />
         <FormField id="rule-value" label={method === "percentage" ? "Percentage of salary" : "Amount each month"} error={errors.value?.message}>
@@ -358,13 +371,74 @@ export function SplitRuleForm(props: SplitRuleFormProps) {
                 </span>
               </div>
             ) : (
-              <MoneyInput {...controlProps} aria-describedby={describedBy} placeholder="amount in naira" {...form.register("value")} />
+              <MoneyInput {...controlProps} aria-describedby={describedBy} placeholder="e.g 30,000" {...form.register("value")} />
             );
           }}
         </FormField>
-        <AfterThisRule control={form.control} incomeKobo={incomeKobo} rules={rules} editingId={editing?.id} />
-      </fieldset>
+        <AfterThisRule control={form.control} incomeKobo={incomeKobo} rules={rules} editingId={editingId} />
+      </div>
+    </>
+  );
+}
 
+const METHODS = [
+  { value: "fixed", label: "Fixed Amount (₦)" },
+  { value: "percentage", label: "Percentage (%)" },
+] as const;
+
+/**
+ * The create and edit form for a split rule, with a live "after this rule"
+ * amount and a review step before anything is saved. The rule can be
+ * activated or saved as paused from the review.
+ */
+export function SplitRuleForm(props: SplitRuleFormProps) {
+  const { incomeKobo, rules, wallets, beneficiaries, editing, beneficiaryNotice, onSubmit, onSaved } = props;
+  const state = useSplitRuleForm(props);
+  const { form, existing, showError, clearFormError } = state;
+  const [review, setReview] = useState<ValidatedSplitRule | null>(null);
+  const [pendingStatus, setPendingStatus] = useState<RuleStatus | null>(null);
+  const mutation = useMutation({ mutationFn: onSubmit });
+
+  async function save(status: RuleStatus) {
+    if (!review) return;
+    clearFormError();
+    setPendingStatus(status);
+    try {
+      await mutation.mutateAsync(toPayload(review, status));
+      onSaved(status);
+    } catch (error) {
+      setReview(null);
+      showError(error);
+    } finally {
+      setPendingStatus(null);
+    }
+  }
+
+  if (review) {
+    const destination = [...wallets, ...beneficiaries].find((option) => option.id === review.destinationId);
+    return (
+      <Review
+        rule={review}
+        destinationName={destination?.name ?? "Selected destination"}
+        incomeKobo={incomeKobo}
+        pending={pendingStatus}
+        onBack={() => setReview(null)}
+        onSave={save}
+      />
+    );
+  }
+
+  return (
+    <form noValidate onSubmit={form.handleSubmit(setReview)} className="flex flex-col gap-5">
+      <SplitRuleFields
+        state={state}
+        incomeKobo={incomeKobo}
+        rules={rules}
+        wallets={wallets}
+        beneficiaries={beneficiaries}
+        beneficiaryNotice={beneficiaryNotice}
+        editingId={editing?.id}
+      />
       <Button type="submit" size="lg" className="mt-2 w-full" disabled={Boolean(existing)}>
         Review rule
       </Button>
