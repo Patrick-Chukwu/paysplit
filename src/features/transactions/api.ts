@@ -1,14 +1,36 @@
 import { z } from "zod";
+import { categorySchema } from "@/features/categories/schemas";
 import { apiClient } from "@/lib/api/client";
 import { toFilterQuery, toListQuery, type TransactionFilters } from "./filters";
 
 /**
- * GET /transactions. The paging envelope was sampled from the sandbox; no
- * transaction has been seen yet, because the test account cannot receive
- * money before KYC, so items stay unknown.
+ * One transaction from GET /transactions, sampled on 2026-12-13 from a
+ * simulated salary credit. Amounts are kobo; `signedAmount` is negative for
+ * money leaving the salary account. `category` was null on that credit; for
+ * splits it is read as the shared category shape, and anything else falls
+ * back to null rather than failing the whole list.
  */
+export const transactionSchema = z.object({
+  id: z.string(),
+  reference: z.string(),
+  type: z.string(),
+  status: z.string(),
+  title: z.string(),
+  direction: z.string(),
+  amount: z.number(),
+  signedAmount: z.number(),
+  currency: z.string(),
+  category: categorySchema.nullable().catch(null),
+  destination: z.object({ type: z.string(), id: z.string().nullable(), name: z.string() }),
+  narration: z.string().nullable(),
+  createdAt: z.string(),
+});
+
+export type Transaction = z.infer<typeof transactionSchema>;
+
+/** GET /transactions: a page of transactions and the paging envelope. */
 export const transactionListSchema = z.object({
-  data: z.array(z.unknown()),
+  data: z.array(transactionSchema),
   pagination: z.object({ total: z.number(), page: z.number(), limit: z.number(), pages: z.number() }),
 });
 

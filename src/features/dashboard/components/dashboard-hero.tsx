@@ -13,6 +13,7 @@ import { apiClient } from "@/lib/api/client";
 import { saveBlob } from "@/lib/download";
 import { cn } from "@/lib/utils";
 import { useDashboardSummary } from "../hooks";
+import { NotificationCard } from "./notification-card";
 
 const lagosHour = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", hour: "numeric", hourCycle: "h23" });
 const lagosDateParts = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Lagos", weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -52,7 +53,7 @@ async function downloadStatement() {
   saveBlob(blob, filename ?? "paysplit-statement.csv");
 }
 
-/** The dark greeting banner from the design, with the export and create-wallet actions. */
+/** The dark greeting banner from the design, with the latest notifications and the export and create-wallet actions. */
 export function DashboardHero() {
   const { data: summary } = useDashboardSummary();
   const now = useNow();
@@ -69,7 +70,7 @@ export function DashboardHero() {
     <section
       aria-labelledby="dashboard-greeting"
       // Full bleed: the negative margins cancel the page padding, as the frames run the banner edge to edge.
-      className="-mx-4 -mt-6 flex flex-col justify-end gap-6 bg-linear-to-b from-black to-blue-850 px-4 pt-10 pb-6 text-white md:-mx-5 md:min-h-85 md:flex-row md:items-end md:justify-between md:px-9 md:pb-5"
+      className="-mx-4 -mt-6 flex flex-col justify-end gap-6 bg-linear-to-b from-black to-blue-850 px-4 pt-10 pb-6 text-white md:-mx-5 md:min-h-85 md:px-9 md:pb-5 lg:grid lg:grid-cols-[1fr_minmax(0,21rem)_1fr] lg:items-end"
     >
       <div className="flex items-center gap-3">
         {/* The top bar is hidden on mobile, so the account menu and bell sit in the hero as the mobile frame shows. */}
@@ -95,7 +96,10 @@ export function DashboardHero() {
           <NotificationBell />
         </div>
       </div>
-      <div className="flex flex-wrap gap-3">
+      <div className="lg:-mb-5 lg:self-end">
+        <NotificationCard />
+      </div>
+      <div className="flex flex-wrap gap-3 lg:justify-end">
         <PendingButton
           variant="outline"
           size="lg"

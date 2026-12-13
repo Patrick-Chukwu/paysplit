@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   apiDashboardSummary,
   apiSalaryAccount,
@@ -10,6 +11,7 @@ import {
   apiWallet,
   cashFlow,
 } from "@/test/fixtures/dashboard";
+import { apiOnboarding, browserUser } from "@/test/fixtures/auth";
 import { kycStatus, onboarding } from "@/test/fixtures/kyc";
 import { DashboardView } from "./dashboard-view";
 
@@ -28,11 +30,15 @@ const server = setupServer(
   http.get(`${PROXY}/wallets`, () => HttpResponse.json([apiWallet])),
   http.get(`${PROXY}/kyc/status`, () => HttpResponse.json(kycStatus())),
   http.get(`${PROXY}/setup/progress`, () => HttpResponse.json({ onboarding: onboarding() })),
+  http.get(`${PROXY}/notifications`, () => HttpResponse.json({ data: [], pagination: { total: 0, page: 1, limit: 3, pages: 0 }, unreadCount: 0 })),
+  http.get(`${PROXY}/auth/me`, () => HttpResponse.json({ user: browserUser, onboarding: apiOnboarding })),
+  http.get(`${PROXY}/transactions`, () => HttpResponse.json({ data: [], pagination: { total: 0, page: 1, limit: 5, pages: 0 } })),
 );
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
+beforeEach(() => window.localStorage.clear());
 
 function renderDashboard() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -58,28 +64,28 @@ describe("DashboardView", () => {
 
     expect(await screen.findByText("Emergency Fund")).toBeInTheDocument();
     const wallets = screen.getByRole("region", { name: "Total in Wallets" });
-    expect(await within(wallets).findByText("1 active wallet")).toBeInTheDocument();
+    expect(await within(wallets).findByText("1 Active wallet")).toBeInTheDocument();
   });
 
-  it("labels the salary and split dates as expected, never confirmed", async () => {
+  it("labels the split date as expected, never confirmed", async () => {
+    // The API sends the date as a Lagos calendar date, as sampled on 2026-12-13.
+    server.use(
+      http.get(`${PROXY}/dashboard/summary`, () =>
+        HttpResponse.json({ ...apiDashboardSummary, nextSplitRun: { date: "2026-12-28", fundStatus: "unavailable" } }),
+      ),
+    );
     renderDashboard();
     const nextRun = screen.getByRole("region", { name: "Expected Next Split Run" });
     expect(await within(nextRun).findByText("Dec 28, 2026")).toBeInTheDocument();
-    expect(within(nextRun).getByText("Expected salary")).toBeInTheDocument();
+    expect(within(nextRun).getByText("Unavailable")).toBeInTheDocument();
     expect(screen.queryByText(/confirmed/i)).not.toBeInTheDocument();
   });
 
-  it("shows salary as expected but not received when nothing arrived this month", async () => {
-    vi.setSystemTime(new Date("2026-12-10T12:00:00+01:00"));
-    renderDashboard();
-    expect(await screen.findByText(/Not received yet this month/)).toHaveTextContent("Expected on Dec 28, 2026");
-    vi.useRealTimers();
-  });
-
-  it("explains that the account number comes after verification, with the verification banner", async () => {
+  it("explains that the account number comes after verification, with the onboarding banner", async () => {
     renderDashboard();
     expect(await screen.findByText(/dedicated account number once your identity is verified/)).toBeInTheDocument();
-    expect(await screen.findByRole("region", { name: "Verification status" })).toBeInTheDocument();
+    const banner = await screen.findByRole("region", { name: "Complete Onboarding" });
+    expect(within(banner).getByRole("button", { name: "Complete Onboarding" })).toBeInTheDocument();
   });
 
   it("shows provisioning as its own state", async () => {
@@ -88,17 +94,35 @@ describe("DashboardView", () => {
     expect(await screen.findByText("Setting up your account number.")).toBeInTheDocument();
   });
 
-  it("shows the active account number with a copy button", async () => {
+  it("shows the active account's masked number and owner, with a link to its details", async () => {
     server.use(
       http.get(`${PROXY}/salary-account`, () =>
-        HttpResponse.json({ ...apiSalaryAccount, status: "active", accountNumber: "1029384756", bankName: "Providus Bank", balance: 85000000 }),
+        HttpResponse.json({ ...apiSalaryAccount, status: "active", accountNumber: "1029384756", maskedAccountNumber: "*****4756", bankName: "Providus Bank", balance: 85000000 }),
       ),
     );
     renderDashboard();
-    expect(await screen.findByText("1029384756")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Copy account number" })).toBeInTheDocument();
     const account = screen.getByRole("region", { name: "Salary Account Balance" });
-    expect(within(account).getByText("₦850,000")).toBeInTheDocument();
+    expect(await within(account).findByText("₦850,000")).toBeInTheDocument();
+    expect(within(account).getByText("Account number ending 4756")).toBeInTheDocument();
+    expect(within(account).getByRole("link", { name: "View Account Details" })).toHaveAttribute("href", "/settings/salary-account");
+  });
+
+  it("hides every amount with the eye toggle and remembers the choice", async () => {
+    server.use(http.get(`${PROXY}/salary-account`, () => HttpResponse.json({ ...apiSalaryAccount, balance: 85000000 })));
+    renderDashboard();
+    const account = screen.getByRole("region", { name: "Salary Account Balance" });
+    await within(account).findByText("₦850,000");
+    const toggle = within(account).getByRole("button", { name: "Hide amounts" });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+
+    await userEvent.setup().click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(within(account).queryByText("₦850,000")).not.toBeInTheDocument();
+    expect(within(account).getByText("hidden")).toBeInTheDocument();
+    const wallets = screen.getByRole("region", { name: "Total in Wallets" });
+    expect(within(wallets).getByText("hidden")).toBeInTheDocument();
+    expect(window.localStorage.getItem("paysplit.dashboard.hideAmounts")).toBe("1");
   });
 
   it("offers to create a wallet when there are none", async () => {
